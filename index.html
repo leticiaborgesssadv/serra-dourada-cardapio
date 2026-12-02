@@ -26,7 +26,7 @@
   "telephone": "+5562982390476",
   "sameAs": ["https://instagram.com/serradouradabar"],
   "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "11:00", "closes": "14:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "11:00", "closes": "14:00" },
     { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "16:00", "closes": "00:00" }
   ]
 }
@@ -778,7 +778,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--dourado-claro);
           <button type="button" class="abertura-botao secundaria" id="abertura-reserva">Reservar mesa</button>
         </div>
         <ul class="abertura-horarios">
-          <li><span class="abertura-turno">Almoço</span><span id="abertura-almoco">Segunda a sábado, 11h às 14h30</span></li>
+          <li><span class="abertura-turno">Almoço</span><span id="abertura-almoco">Segunda a sábado, 11h às 14h</span></li>
           <li><span class="abertura-turno">Happy Hour</span><span id="abertura-hh">Segunda a sábado, a partir das 16h</span></li>
         </ul>
       </div>
@@ -1094,7 +1094,7 @@ window.addEventListener("DOMContentLoaded", function () {
       : "";
 
     var hojeDomingo = new Date().getDay() === 0;
-    var infoHtml = '<div class="modal-item"><p>Servido de segunda a sábado, das 11h às 14h30.</p>' +
+    var infoHtml = '<div class="modal-item"><p>Servido de segunda a sábado, das 11h às 14h.</p>' +
       (hojeDomingo ? '<p style="font-size:0.8rem;color:var(--texto-suave);margin:6px 0 0">Hoje (domingo) não servimos almoço.</p>' : '') +
       '</div>';
 
