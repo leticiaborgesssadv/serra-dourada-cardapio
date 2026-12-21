@@ -733,6 +733,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--dourado-claro);
   .avaliacao-texto { font-size: 0.83rem; color: var(--texto); line-height: 1.45; margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .avaliacao-autor { font-size: 0.76rem; color: var(--texto-suave); font-weight: 600; }
 
+  .onde { padding: 18px 16px 6px; max-width: 480px; margin: 0 auto; }
+  .onde h2 { margin: 0 0 10px; font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.2rem; color: var(--dourado-claro); text-align: center; }
+  .onde p { margin: 0 0 12px; color: var(--texto); font-size: 0.9rem; text-align: center; }
   .mapa-embed { width: 100%; height: 220px; border: 0; border-radius: 12px; margin-bottom: 12px; display: block; }
 
   /* PROPOSTA: Almoço e Happy Hour em cards */
@@ -866,6 +869,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--dourado-claro);
       <p class="historia-destaque">O Serra Dourada cresceu, mas suas raízes continuam as mesmas. Porque, mais do que um bar e restaurante, somos uma história de família que tem a alegria de fazer parte da sua.</p>
       <p class="historia-assinatura">Serra Dourada Bar e Restaurante: de nossa família para a sua.</p>
     </div>
+  </section>
+
+  <!-- Seção Onde estamos: mapa, endereço e rota vêm do painel (mesmos dados do botão Como chegar). -->
+  <section class="onde escondido" id="onde-estamos" aria-labelledby="onde-titulo">
+    <h2 id="onde-titulo">Onde estamos</h2>
+    <div id="onde-conteudo"></div>
   </section>
 
   <nav class="botoes escondido" id="botoes" aria-label="Atalhos do Serra Dourada">
@@ -1680,6 +1689,22 @@ function renderPromoDiaDestaque() {
   secao.classList.remove("escondido");
 }
 
+  function renderOndeEstamos() {
+    var secao = document.getElementById("onde-estamos");
+    if (!secao || !config) return;
+    var endereco = config.endereco_embed;
+    var temCoord = config.mapa_lat != null && config.mapa_lng != null;
+    var consulta = temCoord ? (config.mapa_lat + "," + config.mapa_lng) : endereco;
+    if (!consulta) return;
+    document.getElementById("onde-conteudo").innerHTML =
+      '<iframe class="mapa-embed" title="Mapa do Serra Dourada Bar e Restaurante" src="https://www.google.com/maps?q=' + encodeURIComponent(consulta) + (temCoord ? "&z=17" : "") + '&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+      (endereco ? '<p>' + escapeHtml(endereco) + '</p>' : "") +
+      (config.google_maps_url ? '<a class="botao destaque" id="onde-rota" style="width:100%;justify-content:center" href="' + escapeHtml(config.google_maps_url) + '" target="_blank" rel="noopener">Abrir rota no Google Maps</a>' : "");
+    var rota = document.getElementById("onde-rota");
+    if (rota) rota.addEventListener("click", function () { registrar("click", "maps"); });
+    secao.classList.remove("escondido");
+  }
+
   function mostrarComoChegar() {
     var endereco = config && config.endereco_embed;
     var temCoord = config && config.mapa_lat != null && config.mapa_lng != null;
@@ -2309,6 +2334,8 @@ function renderPromoDiaDestaque() {
 
       // PROPOSTA: liga/desliga da seção Nossa História pelo painel (aba Contato)
       if (config && config.mostrar_historia === false) { var secHistoria = document.getElementById("historia"); if (secHistoria) secHistoria.remove(); }
+
+      renderOndeEstamos();
 
       montarDadosEstruturados(estRes.data, config);
 
