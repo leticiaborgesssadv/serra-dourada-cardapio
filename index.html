@@ -37,7 +37,7 @@
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:site_name" content="Serra Dourada Bar e Restaurante" />
 <meta property="og:title" content="Serra Dourada Bar e Restaurante" />
-<meta property="og:description" content="Cardápio completo, Happy Hour de segunda a sábado das 16h às 20h, reservas e as promoções da semana." />
+<meta property="og:description" content="Almoço, marmitex, jantinha, espetinhos e happy hour no Jardim Goiás, em Goiânia. Veja o cardápio com fotos, as promoções e faça sua reserva." />
 <meta property="og:image" content="https://serradouradabar.com.br/img/og-serra.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -888,7 +888,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--dourado-claro);
   <section class="onde" aria-labelledby="temas-titulo">
     <h2 id="temas-titulo">Almoço, jantinha e espetinhos</h2>
     <a class="botao" style="width:100%;justify-content:center;margin-bottom:10px" href="almoco-marmitex.html">Almoço e marmitex</a>
-    <a class="botao" style="width:100%;justify-content:center" href="jantinha-espetinhos.html">Jantinha e espetinhos</a>
+    <a class="botao" style="width:100%;justify-content:center;margin-bottom:10px" href="jantinha-espetinhos.html">Jantinha e espetinhos</a>
+    <a class="botao" style="width:100%;justify-content:center" href="https://www.ifood.com.br/delivery/goiania-go/serra-dourada-bar-e-restaurante-jardim-goias/e950ab6f-540d-49d0-ad9c-038526d864a3" target="_blank" rel="noopener">Pedir pelo iFood<span class="so-leitor"> (abre em nova aba)</span></a>
   </section>
 
   <!-- Seção Onde estamos: mapa, endereço e rota vêm do painel (mesmos dados do botão Como chegar). -->
@@ -1891,8 +1892,8 @@ function renderPromoDiaDestaque() {
     // PROPOSTA: não aceita reserva em dia ou horário em que a casa está fechada (horários do painel)
     var horarios = (config && config.horario_funcionamento) || null;
     if (horarios) {
-      var diaRes = new Date(data + "T12:00:00").getDay();
-      var turnosDia = horarios[String(diaRes)] ? [horarios[String(diaRes)].almoco, horarios[String(diaRes)].bar].filter(Boolean) : [];
+      var horarioRes = horarioDaData(data);
+      var turnosDia = horarioRes ? [horarioRes.almoco, horarioRes.bar].filter(Boolean) : [];
       if (!turnosDia.length) {
         var abertos = [];
         for (var dd = 0; dd < 7; dd++) { if (horarios[String(dd)]) abertos.push(dd); }
@@ -2041,12 +2042,24 @@ function renderPromoDiaDestaque() {
   function minutos(hhmm) { var p = String(hhmm).split(":"); return Number(p[0]) * 60 + Number(p[1]); }
   function hhmmDe(min) { return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"); }
 
+  // Datas especiais em que a casa não abre no horário normal (null = fechado o dia todo). Para novos feriados, incluir aqui.
+  var DATAS_ESPECIAIS = {
+    "2026-12-24": { almoco: { abre: "11:00", fecha: "14:00" } },
+    "2026-12-25": null,
+    "2026-12-31": { almoco: { abre: "11:00", fecha: "14:00" } },
+    "2027-01-01": null
+  };
+  function horarioDaData(dataIso) {
+    if (Object.prototype.hasOwnProperty.call(DATAS_ESPECIAIS, dataIso)) return DATAS_ESPECIAIS[dataIso];
+    var h = (config && config.horario_funcionamento) || {};
+    return h[String(new Date(dataIso + "T12:00:00").getDay())] || null;
+  }
+
   function horariosParaReserva(dataIso) {
     var horarios = (config && config.horario_funcionamento) || null;
-    var dia = new Date(dataIso + "T12:00:00").getDay();
     var turnos = [];
     if (horarios) {
-      var v = horarios[String(dia)] || {};
+      var v = horarioDaData(dataIso) || {};
       if (v.almoco && v.almoco.abre && v.almoco.fecha) turnos.push({ nome: "Almoço", abre: formatarHora(v.almoco.abre), fecha: formatarHora(v.almoco.fecha) });
       if (v.bar && v.bar.abre && v.bar.fecha) turnos.push({ nome: "Happy Hour e noite", abre: formatarHora(v.bar.abre), fecha: formatarHora(v.bar.fecha) });
     } else {
@@ -2109,7 +2122,7 @@ function renderPromoDiaDestaque() {
 
   document.getElementById("reserva-data").addEventListener("change", preencherHorarios);
 
-  document.getElementById("barra-cardapio").addEventListener("click", function () { ACOES.cardapio(); });
+  document.getElementById("barra-cardapio").addEventListener("click", function () { registrar("click", "cardapio_visual"); location.href = "cardapio-visual.html"; });
   document.getElementById("abertura-cardapio").addEventListener("click", function () { registrar("click", "cardapio_visual"); });
   document.getElementById("abertura-reserva").addEventListener("click", function () { ACOES.reserva_whatsapp(); });
   document.getElementById("exp-almoco").addEventListener("click", function () { ACOES.almoco(); });
