@@ -788,6 +788,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--dourado-claro);
     </div>
   </header>
 
+  <!-- Aviso de fim de ano: some sozinho a partir de 02/01/2027 (horário de Brasília). Depois disso, pode apagar este bloco. -->
+  <section class="onde escondido" id="aviso-fim-de-ano" aria-labelledby="aviso-titulo">
+    <div class="historia-card" style="border-color:var(--dourado)">
+      <h2 id="aviso-titulo">Horário de fim de ano</h2>
+      <p><strong>24/12 e 31/12:</strong> almoço das 11h às 14h. Fechado à noite.</p>
+      <p style="color:var(--texto)"><strong>25/12 e 01/01:</strong> fechado.</p>
+    </div>
+  </section>
+  <script>
+    if (Date.now() < Date.parse("2027-01-02T00:00:00-03:00")) document.getElementById("aviso-fim-de-ano").classList.remove("escondido");
+  </script>
+
   <section class="promo-dia-destaque promo-reservada" id="promo-dia-destaque">
   <button type="button" class="promo-dia-card" id="promo-dia-card"></button>
   </section>
