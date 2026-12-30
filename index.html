@@ -857,6 +857,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--dourado-claro);
     <div class="semana-lista" id="semana-lista"></div>
   </section>
 
+  <!-- Clube Serra: convite para o cadastro -->
+  <section class="onde" id="clube-serra" aria-labelledby="clube-titulo">
+    <div class="historia-card" style="border-color:var(--dourado);text-align:center">
+      <h2 id="clube-titulo">Clube Serra</h2>
+      <p>Quem é de casa tem vantagens. Cadastre-se e receba nossas novidades pelo WhatsApp.</p>
+      <a class="botao destaque" style="width:100%;justify-content:center" href="clube">Fazer meu cadastro</a>
+    </div>
+  </section>
+
   <section class="avaliacoes escondido" id="avaliacoes">
     <h2>O que dizem sobre nós</h2>
     <p class="avaliacoes-resumo" id="avaliacoes-resumo"></p>
@@ -1111,6 +1120,11 @@ window.addEventListener("DOMContentLoaded", function () {
       if (turnos.length) algumDiaConfigurado = true;
       var texto = turnos.length ? turnos.join(" e ") : "Fechado";
       return '<div class="horario-linha"><span>' + nome + '</span><span>' + escapeHtml(texto) + '</span></div>';
+    }).join("");
+    // Próximas datas com horário diferente
+    linhas += Object.keys(DATAS_ESPECIAIS).filter(function (d) { return d >= dataLocalHoje(); }).map(function (d) {
+      var e = DATAS_ESPECIAIS[d] || {}, t = [e.almoco, e.bar].filter(Boolean).map(function (x) { return x.abre + "–" + x.fecha; }).join(" e ");
+      return '<div class="horario-linha"><span><strong>' + d.slice(8) + "/" + d.slice(5, 7) + '</strong></span><span><strong>' + escapeHtml(t || "Fechado") + '</strong></span></div>';
     }).join("");
     abrirModal("Horário de funcionamento", algumDiaConfigurado ? linhas : '<p class="modal-vazio">Horário não configurado ainda.</p>');
   }
@@ -1841,6 +1855,7 @@ function renderPromoDiaDestaque() {
     painel.innerHTML =
       '<h3>' + escapeHtml(o.titulo) + '</h3>' +
       '<p class="fazer-info">' + escapeHtml(o.info()) + '</p>' +
+      (avisoHoje() ? '<p class="fazer-texto"><strong>' + escapeHtml(avisoHoje()) + '</strong></p>' : '') +
       '<p class="fazer-texto">' + escapeHtml(o.texto) + '</p>' +
       '<div class="fazer-acoes"></div>';
     var caixa = painel.querySelector(".fazer-acoes");
@@ -2049,6 +2064,15 @@ function renderPromoDiaDestaque() {
     "2026-12-31": { almoco: { abre: "11:00", fecha: "14:00" } },
     "2027-01-01": null
   };
+  // Dia especial de hoje: undefined = dia normal; null = fechado; objeto = só os turnos informados.
+  function especialHoje() { return DATAS_ESPECIAIS ? DATAS_ESPECIAIS[dataLocalHoje()] : undefined; }
+  function avisoHoje() {
+    var e = especialHoje();
+    if (e === undefined) return "";
+    if (!e) return "Hoje o Serra está fechado.";
+    if (e.almoco && !e.bar) return "Hoje abrimos só para o almoço, das " + textoHora(e.almoco.abre) + " às " + textoHora(e.almoco.fecha) + ".";
+    return "";
+  }
   function horarioDaData(dataIso) {
     if (Object.prototype.hasOwnProperty.call(DATAS_ESPECIAIS, dataIso)) return DATAS_ESPECIAIS[dataIso];
     var h = (config && config.horario_funcionamento) || {};
@@ -2198,6 +2222,8 @@ function renderPromoDiaDestaque() {
   }
 
   function almocoAtivoAgora(turno) {
+    var esp = especialHoje();
+    if (esp !== undefined) turno = esp && esp.almoco;
     if (!turno || !turno.abre || !turno.fecha) return false;
     var agora = new Date();
     var horaAtual = agora.getHours() * 60 + agora.getMinutes();
@@ -2211,6 +2237,8 @@ function renderPromoDiaDestaque() {
 
   function happyHourAtivoAgora(hh) {
     if (!hh || !hh.ativo || !hh.horario_inicio || !hh.horario_fim) return false;
+    var esp = especialHoje();
+    if (esp !== undefined && !(esp && esp.bar)) return false; // casa fechada à noite hoje
     var agora = new Date();
     var diasSemana = hh.dias_semana || [];
     var horaAtual = agora.getHours() * 60 + agora.getMinutes();
