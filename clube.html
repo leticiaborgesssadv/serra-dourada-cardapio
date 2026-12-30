@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Clube Serra · Serra Dourada Bar e Restaurante</title>
+<meta name="theme-color" content="#241608" />
+<meta name="description" content="Quem é de casa tem vantagens. Faça parte do Clube Serra, o clube do Serra Dourada Bar e Restaurante. Cadastro gratuito." />
+<meta name="robots" content="noindex" />
+<link rel="canonical" href="https://serradouradabar.com.br/clube" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://serradouradabar.com.br/clube" />
+<meta property="og:image" content="https://serradouradabar.com.br/img/og-serra.jpg" />
+<meta property="og:title" content="Clube Serra · Quem é de casa tem vantagens" />
+<meta property="og:description" content="Faça parte do clube do Serra Dourada Bar e Restaurante. Cadastro gratuito." />
+
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playball&family=Playfair+Display:wght@600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dourado: #c9a227; --dourado-claro: #e8c766;
+    --marrom: #1c1108; --marrom-card: #2e1c0e;
+    --texto: #f6ead0; --texto-suave: #cdbb99; --borda: #6b5236;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: 'Manrope', -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--marrom); color: var(--texto); min-height: 100vh; }
+  .previa { background: #7a2e12; color: #fff; text-align: center; font-size: 0.8rem; font-weight: 600; padding: 8px 12px; }
+  .topo { text-align: center; padding: calc(22px + env(safe-area-inset-top, 0px)) 16px 8px; }
+  /* O logo tem letras escuras: fica num selo claro para ser legível */
+  .logo { width: 172px; height: auto; padding: 12px 14px; background: #f4f4f4; border-radius: 16px; }
+  main { max-width: 480px; margin: 0 auto; padding: 8px 16px calc(40px + env(safe-area-inset-bottom, 0px)); }
+  h1 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.5rem; line-height: 1.25; color: var(--dourado-claro); text-align: center; margin: 14px 0 8px; text-wrap: balance; }
+  .intro { text-align: center; color: var(--texto-suave); font-size: 0.95rem; margin: 0 0 24px; line-height: 1.5; }
+  label, legend { display: block; font-size: 0.88rem; color: var(--texto); margin-bottom: 6px; padding: 0; font-weight: 600; }
+  .opcional { color: var(--texto-suave); font-weight: 500; }
+  select, input[type=text], input[type=tel] {
+    width: 100%; padding: 13px; border-radius: 10px; border: 1px solid var(--borda);
+    background-color: var(--marrom-card); color: var(--texto); font-size: 1rem; font-family: inherit;
+    margin-bottom: 18px; appearance: none; min-height: 48px;
+  }
+  ::placeholder { color: #a8946f; opacity: 1; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdbb99' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; padding-right: 38px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .linha { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+  :focus-visible { outline: 2px solid var(--dourado-claro); outline-offset: 2px; }
+  .gostos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .gostos label { position: relative; margin: 0; font-weight: 500; font-size: 0.92rem; cursor: pointer; }
+  .gostos input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .gostos span { display: flex; align-items: center; min-height: 44px; padding: 8px 15px; border: 1px solid var(--borda); border-radius: 22px; background: var(--marrom-card); }
+  .gostos input:checked + span { background: var(--dourado); border-color: var(--dourado); color: #241608; font-weight: 700; }
+  .gostos input:focus-visible + span { outline: 2px solid var(--dourado-claro); outline-offset: 2px; }
+  .gratis { text-align: center; color: var(--texto-suave); font-size: 0.85rem; margin: 12px 0 0; }
+  .carteira { margin: 22px auto; max-width: 340px; padding: 26px 20px; border: 1px solid var(--dourado); border-radius: 14px; background: linear-gradient(150deg, #3f2a13, #26170a); }
+  .carteira .clube { font-family: 'Playball', cursive; font-size: 1.9rem; color: var(--dourado-claro); margin: 0 0 6px; line-height: 1.1; }
+  .carteira .tipo { color: var(--texto); font-weight: 700; margin: 0; }
+  .carteira .codigo { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.08em; color: var(--texto); margin: 20px 0 0; white-space: nowrap; }
+  .aceite { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; line-height: 1.45; margin: 4px 0 12px; cursor: pointer; }
+  .aceite input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--dourado); }
+  .privacidade { font-size: 0.82rem; color: var(--texto-suave); line-height: 1.5; margin: 0 0 20px; }
+  .privacidade a { color: var(--dourado-claro); }
+  .botao { width: 100%; padding: 15px 18px; border-radius: 10px; background: var(--dourado); color: #241608; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 52px; }
+  .botao:disabled { opacity: 0.6; }
+  .erro { color: #ffb4a8; font-size: 0.9rem; margin: 0 0 14px; }
+  .fim { text-align: center; padding: 48px 8px; }
+  .fim p { color: var(--texto-suave); line-height: 1.55; }
+  .voltar { display: inline-block; margin-top: 14px; padding: 12px; color: var(--dourado-claro); font-weight: 600; }
+  .isca { position: absolute; left: -9999px; }
+  .escondido { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="previa escondido" id="previa">Prévia: nada do que for preenchido aqui é gravado.</div>
+  <div class="topo">
+    <img class="logo" src="img/logo-serra.png" width="367" height="276" alt="Serra Dourada Bar e Restaurante" />
+  </div>
+
+  <main>
+    <div id="tela-form">
+      <h1>Quem é de casa tem vantagens.</h1>
+      <p class="intro">Faça parte do Clube Serra e tenha acesso às nossas novidades e experiências exclusivas.</p>
+
+      <form id="form-cadastro" novalidate>
+        <label for="nome">Seu nome</label>
+        <input type="text" id="nome" autocomplete="name" maxlength="80" />
+
+        <label for="telefone">Seu WhatsApp, com DDD</label>
+        <input type="tel" id="telefone" autocomplete="tel-national" inputmode="tel" placeholder="(62) 99999-9999" maxlength="20" />
+
+        <fieldset>
+          <legend>Seu aniversário <span class="opcional">(opcional)</span></legend>
+          <div class="linha">
+            <select id="dia" aria-label="Dia do aniversário"><option value="">Dia</option></select>
+            <select id="mes" aria-label="Mês do aniversário"><option value="">Mês</option></select>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>O que você mais gosta no Serra? <span class="opcional">(opcional)</span></legend>
+          <div class="gostos">
+            <label><input type="checkbox" name="gosto" value="almoco" /><span>Almoço presencial</span></label>
+            <label><input type="checkbox" name="gosto" value="delivery" /><span>Marmitex e delivery</span></label>
+            <label><input type="checkbox" name="gosto" value="happy_hour" /><span>Happy hour</span></label>
+            <label><input type="checkbox" name="gosto" value="musica" /><span>Música ao vivo</span></label>
+            <label><input type="checkbox" name="gosto" value="eventos" /><span>Eventos e promoções</span></label>
+          </div>
+        </fieldset>
+
+        <div class="isca" aria-hidden="true"><input type="text" id="site" tabindex="-1" autocomplete="off" /></div>
+
+        <label class="aceite">
+          <input type="checkbox" id="aceite" />
+          <span>Quero receber pelo WhatsApp as novidades, as ofertas e a mensagem de aniversário do Clube Serra <span class="opcional">(opcional)</span>.</span>
+        </label>
+        <p class="privacidade">Sem marcar, você entra no clube, mas não recebe nossas mensagens. Para parar de receber, é só responder SAIR. Seus dados são usados conforme a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+
+        <p class="erro escondido" id="msg-erro" role="alert"></p>
+        <button type="submit" class="botao" id="btn-enviar">Quero fazer parte do Clube Serra</button>
+        <p class="gratis">Cadastro gratuito, para maiores de 18 anos.</p>
+      </form>
+    </div>
+
+    <div id="tela-fim" class="fim escondido">
+      <h1 tabindex="-1" id="titulo-fim">Você é de casa!</h1>
+      <p id="texto-fim">Que bom ter você no Clube Serra.</p>
+      <div class="carteira" id="carteira">
+        <p class="clube">Clube Serra</p>
+        <p class="tipo">Membro</p>
+        <p class="codigo" id="codigo"></p>
+      </div>
+      <p id="guarde">Tire um print: este é o seu código de membro.</p>
+      <p id="salve" class="escondido">Salve o nosso número na agenda para as mensagens chegarem até você: <strong style="white-space:nowrap">(62) 98239-0476</strong>.</p>
+      <a class="voltar" href="./">Conhecer o site</a>
+    </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://bhxnhiggogosootbtwpb.supabase.co";
+  var ANON_KEY = "sb_publishable_Zsg8lPJjUHK5-okGOuYc9g_VbKilzQG";
+  // Só grava quando a página está no endereço oficial. Em qualquer outro lugar é prévia.
+  var PREVIA = !/^(www\.)?serradouradabar\.com\.br$/.test(location.hostname);
+  var MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  var DIAS_NO_MES = [31,29,31,30,31,30,31,31,30,31,30,31];
+  function el(id) { return document.getElementById(id); }
+
+  if (PREVIA) el("previa").classList.remove("escondido");
+  for (var d = 1; d <= 31; d++) el("dia").add(new Option(d, d));
+  MESES.forEach(function (m, i) { el("mes").add(new Option(m, i + 1)); });
+
+  function erro(texto, campo) {
+    el("msg-erro").textContent = texto;
+    el("msg-erro").classList.remove("escondido");
+    if (campo) el(campo).focus();
+  }
+  var VERSAO_ACEITE = "clube-2026-12-30"; // trocar sempre que o texto do aceite mudar
+  var ORIGENS = ["mesa", "balcao", "caixa", "instagram", "whatsapp", "delivery"];
+  var origem = (new URLSearchParams(location.search).get("o") || "").toLowerCase();
+  if (ORIGENS.indexOf(origem) < 0) origem = "site";
+
+  function chamar(funcao, dados) {
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + funcao, {
+      method: "POST",
+      headers: { "apikey": ANON_KEY, "Authorization": "Bearer " + ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(dados)
+    });
+  }
+  // Conta uma visita por aba, sem identificar a pessoa.
+  try {
+    if (!PREVIA && !sessionStorage.getItem("clube_visita")) {
+      sessionStorage.setItem("clube_visita", "1");
+      chamar("clube_registrar_visita", { p_origem: origem }).catch(function () {});
+    }
+  } catch (e) {}
+
+  function concluir(r) {
+    if (r.situacao === "ja_membro") {
+      el("titulo-fim").textContent = "Você já é de casa!";
+      el("texto-fim").textContent = "Este WhatsApp já faz parte do Clube Serra. Se não lembrar do seu código, peça para a nossa equipe.";
+      el("carteira").classList.add("escondido"); el("guarde").classList.add("escondido");
+    } else {
+      el("codigo").textContent = r.codigo;
+    }
+    if (el("aceite").checked) el("salve").classList.remove("escondido");
+    el("tela-form").classList.add("escondido");
+    el("tela-fim").classList.remove("escondido");
+    el("titulo-fim").focus();
+  }
+
+  el("form-cadastro").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    el("msg-erro").classList.add("escondido");
+
+    var nome = el("nome").value.trim().replace(/\s+/g, " ");
+    var tel = el("telefone").value.replace(/\D/g, "");
+    if (tel.length > 11 && tel.indexOf("55") === 0) tel = tel.slice(2);
+    var dia = Number(el("dia").value), mes = Number(el("mes").value);
+
+    if (nome.length < 2) return erro("Escreva o seu nome.", "nome");
+    if (!/^[1-9][1-9]9\d{8}$/.test(tel)) return erro("Confira o WhatsApp: são 11 números, com o DDD. Ex.: (62) 99999-8888.", "telefone");
+    if (!dia !== !mes) return erro("Escolha o dia e o mês do aniversário, ou deixe os dois em branco.", dia ? "mes" : "dia");
+    if (dia && dia > DIAS_NO_MES[mes - 1]) return erro("Essa data não existe. Confira o dia e o mês.", "dia");
+    var gostos = Array.prototype.map.call(document.querySelectorAll('input[name="gosto"]:checked'), function (c) { return c.value; });
+    if (PREVIA || el("site").value) return concluir({ situacao: "novo", codigo: "SERRA-EXEMPLO" });
+
+    var btn = el("btn-enviar");
+    btn.disabled = true; btn.textContent = "Enviando…";
+    try {
+      var r = await chamar("clube_cadastrar", {
+        p_nome: nome, p_telefone: tel, p_dia: dia || null, p_mes: mes || null,
+        p_interesses: gostos, p_origem: origem, p_aceite: el("aceite").checked, p_versao: VERSAO_ACEITE
+      });
+      if (!r.ok) throw new Error("falha");
+      concluir(await r.json());
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Quero fazer parte do Clube Serra";
+      erro("Não foi possível enviar agora. Tente de novo em instantes.");
+    }
+  });
+})();
+</script>
+</body>
+</html>

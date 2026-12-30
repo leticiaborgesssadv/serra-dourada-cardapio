@@ -2,6 +2,7 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, getEstabelecimentoId, formatarMoeda, formatarData, hojeISO } from "../lib/supabase.js";
+import { PainelClube } from "./clube.js";
 
 const html = htm.bind(h);
 
@@ -305,8 +306,11 @@ function PainelCRM() {
   if (carregando) return html`<p class="vazio">Carregando…</p>`;
 
   const mesDiaHoje = hojeISO().slice(5);
-  const aniversariantesHoje = clientes.filter((c) => c.aniversario && c.aniversario.slice(5) === mesDiaHoje);
-  const aniversariantesMes = clientes.filter((c) => c.aniversario && c.aniversario.slice(5, 7) === mesDiaHoje.slice(0, 2) && c.aniversario.slice(5) !== mesDiaHoje);
+  // Aniversário no formato MM-DD: o do Clube Serra vem sem ano; o do cadastro manual vem como data.
+  const niver = (c) => c.aniversario_mes ? `${String(c.aniversario_mes).padStart(2, "0")}-${String(c.aniversario_dia).padStart(2, "0")}` : (c.aniversario || "").slice(5);
+  const podeParabenizar = (c) => !c.numero_membro || c.consentimento_marketing; // membro do clube só recebe se aceitou
+  const aniversariantesHoje = clientes.filter((c) => podeParabenizar(c) && niver(c) === mesDiaHoje);
+  const aniversariantesMes = clientes.filter((c) => podeParabenizar(c) && niver(c).slice(0, 2) === mesDiaHoje.slice(0, 2) && niver(c) !== mesDiaHoje);
 
   return html`
     <div class="colunas-financeiro">
@@ -338,7 +342,7 @@ function PainelCRM() {
                 ${c.consentimento_marketing ? html`<span class="chip chip-ok">Consentiu marketing</span>` : html`<span class="chip chip-neutro">Sem consentimento</span>`}
               </div>
               <div class="item-conta-meta">
-                ${c.telefone || "sem telefone"}${c.aniversario ? ` · aniversário ${formatarData(c.aniversario)}` : ""}
+                ${c.telefone || "sem telefone"}${niver(c) ? ` · aniversário ${niver(c).slice(3)}/${niver(c).slice(0, 2)}` : ""}
               </div>
             </div>
           `)}
@@ -356,10 +360,12 @@ export default function Marketing() {
       <div class="sub-tabs">
         <button class=${"sub-tab" + (aba === "calendario" ? " ativo" : "")} onClick=${() => setAba("calendario")}>Calendário</button>
         <button class=${"sub-tab" + (aba === "campanhas" ? " ativo" : "")} onClick=${() => setAba("campanhas")}>Campanhas</button>
+        <button class=${"sub-tab" + (aba === "clube" ? " ativo" : "")} onClick=${() => setAba("clube")}>Clube Serra</button>
         <button class=${"sub-tab" + (aba === "crm" ? " ativo" : "")} onClick=${() => setAba("crm")}>CRM</button>
       </div>
       ${aba === "calendario" && html`<${PainelCalendario} />`}
       ${aba === "campanhas" && html`<${PainelCampanhas} />`}
+      ${aba === "clube" && html`<${PainelClube} />`}
       ${aba === "crm" && html`<${PainelCRM} />`}
     </div>
   `;
