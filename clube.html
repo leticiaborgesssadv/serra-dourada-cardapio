@@ -19,7 +19,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playball&family=Playfair+Display:wght@600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --dourado: #c9a227; --dourado-claro: #e8c766;
@@ -55,10 +55,6 @@
   .gostos input:checked + span { background: var(--dourado); border-color: var(--dourado); color: #241608; font-weight: 700; }
   .gostos input:focus-visible + span { outline: 2px solid var(--dourado-claro); outline-offset: 2px; }
   .gratis { text-align: center; color: var(--texto-suave); font-size: 0.85rem; margin: 12px 0 0; }
-  .carteira { margin: 22px auto; max-width: 340px; padding: 26px 20px; border: 1px solid var(--dourado); border-radius: 14px; background: linear-gradient(150deg, #3f2a13, #26170a); }
-  .carteira .clube { font-family: 'Playball', cursive; font-size: 1.9rem; color: var(--dourado-claro); margin: 0 0 6px; line-height: 1.1; }
-  .carteira .tipo { color: var(--texto); font-weight: 700; margin: 0; }
-  .carteira .codigo { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.08em; color: var(--texto); margin: 20px 0 0; white-space: nowrap; }
   .aceite { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; line-height: 1.45; margin: 4px 0 12px; cursor: pointer; }
   .aceite input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--dourado); }
   .privacidade { font-size: 0.82rem; color: var(--texto-suave); line-height: 1.5; margin: 0 0 20px; }
@@ -126,13 +122,7 @@
 
     <div id="tela-fim" class="fim escondido">
       <h1 tabindex="-1" id="titulo-fim">Você é de casa!</h1>
-      <p id="texto-fim">Que bom ter você no Clube Serra.</p>
-      <div class="carteira" id="carteira">
-        <p class="clube">Clube Serra</p>
-        <p class="tipo">Membro</p>
-        <p class="codigo" id="codigo"></p>
-      </div>
-      <p id="guarde">Tire um print: este é o seu código de membro.</p>
+      <p id="texto-fim">Obrigado por fazer parte do Clube Serra.</p>
       <p id="salve" class="escondido">Salve o nosso número na agenda para as mensagens chegarem até você: <strong style="white-space:nowrap">(62) 98239-0476</strong>.</p>
       <a class="voltar" href="./">Conhecer o site</a>
     </div>
@@ -181,10 +171,7 @@
   function concluir(r) {
     if (r.situacao === "ja_membro") {
       el("titulo-fim").textContent = "Você já é de casa!";
-      el("texto-fim").textContent = "Este WhatsApp já faz parte do Clube Serra. Se não lembrar do seu código, peça para a nossa equipe.";
-      el("carteira").classList.add("escondido"); el("guarde").classList.add("escondido");
-    } else {
-      el("codigo").textContent = r.codigo;
+      el("texto-fim").textContent = "Este WhatsApp já faz parte do Clube Serra.";
     }
     if (el("aceite").checked) el("salve").classList.remove("escondido");
     el("tela-form").classList.add("escondido");
@@ -206,7 +193,7 @@
     if (!dia !== !mes) return erro("Escolha o dia e o mês do aniversário, ou deixe os dois em branco.", dia ? "mes" : "dia");
     if (dia && dia > DIAS_NO_MES[mes - 1]) return erro("Essa data não existe. Confira o dia e o mês.", "dia");
     var gostos = Array.prototype.map.call(document.querySelectorAll('input[name="gosto"]:checked'), function (c) { return c.value; });
-    if (PREVIA || el("site").value) return concluir({ situacao: "novo", codigo: "SERRA-EXEMPLO" });
+    if (PREVIA || el("site").value) return concluir({ situacao: "novo" });
 
     var btn = el("btn-enviar");
     btn.disabled = true; btn.textContent = "Enviando…";
