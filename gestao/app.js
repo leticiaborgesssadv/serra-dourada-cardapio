@@ -6,9 +6,10 @@ import Cozinha from "./cozinha.js";
 
 const html = htm.bind(h);
 
-const VERSAO_CACHE = "37";
+const VERSAO_CACHE = "38";
 
 const MODULOS = [
+  { rota: "clube", rotulo: "Clientes e atividades", pronto: true },
   { rota: "pedidos", rotulo: "Pedidos (WhatsApp)", pronto: true, caixa: true },
   { rota: "config-pedidos", rotulo: "Configurar pedidos", pronto: true },
   { rota: "reservas", rotulo: "Reservas", pronto: true, caixa: true },
@@ -31,7 +32,7 @@ const modulosDoPapel = (papel) => (papel === "caixa" ? MODULOS.filter((m) => m.c
 
 function lerRota() {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  return hash || "financeiro";
+  return hash || "clube";
 }
 
 function EmConstrucao({ rotulo }) {
@@ -89,7 +90,7 @@ function App() {
     sb.from("funcionario").select("id,nome,papel,ativo").eq("user_id", sessao.user.id).maybeSingle()
       .then((r) => setFuncionario(r.data || false))
       .finally(() => setChecandoAcesso(false));
-  }, [sessao]);
+  }, [sessao && sessao.user.id]); // só quando troca a pessoa: voltar para a aba renova a sessão e não pode reiniciar a tela
 
   useEffect(() => {
     if (!funcionario || funcionario.papel !== "gerencia" || !funcionario.ativo) return;

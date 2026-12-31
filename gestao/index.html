@@ -112,17 +112,19 @@
   @media (max-width: 820px) {
     .gestao-shell { flex-direction: column; }
     .gestao-nav { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
-    .gestao-nav-topo, .gestao-nav-rodape { display: none; }
-    .gestao-nav-links { display: flex; overflow-x: auto; padding: 8px; }
+    .gestao-nav-topo { display: none; }
+    .gestao-nav-rodape { width: 100%; padding: 6px 16px; }
+    .gestao-nav-links { flex: 0 0 100%; min-width: 0; display: flex; overflow-x: auto; padding: 8px; }
     .gestao-nav-link { flex-shrink: 0; }
     .gestao-main { padding: 16px; }
     .stat-grid, .colunas-financeiro, .linha-campos { grid-template-columns: 1fr; }
+    .stat-grid.duas, .linha-campos.duas { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="./app.js?v=26"></script>
+<script type="module" src="./app.js?v=27"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));

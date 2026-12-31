@@ -2,7 +2,6 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, getEstabelecimentoId, formatarMoeda, formatarData, hojeISO } from "../lib/supabase.js";
-import { PainelClube } from "./clube.js";
 
 const html = htm.bind(h);
 
@@ -288,7 +287,7 @@ function FormaCliente({ onSalvo }) {
 
 function linkWhatsapp(telefone, mensagem) {
   const digitos = (telefone || "").replace(/\D/g, "");
-  const numero = digitos.startsWith("55") ? digitos : `55${digitos}`;
+  const numero = digitos.length > 11 ? digitos : `55${digitos}`;
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
 }
 
@@ -360,12 +359,10 @@ export default function Marketing() {
       <div class="sub-tabs">
         <button class=${"sub-tab" + (aba === "calendario" ? " ativo" : "")} onClick=${() => setAba("calendario")}>Calendário</button>
         <button class=${"sub-tab" + (aba === "campanhas" ? " ativo" : "")} onClick=${() => setAba("campanhas")}>Campanhas</button>
-        <button class=${"sub-tab" + (aba === "clube" ? " ativo" : "")} onClick=${() => setAba("clube")}>Clube Serra</button>
         <button class=${"sub-tab" + (aba === "crm" ? " ativo" : "")} onClick=${() => setAba("crm")}>CRM</button>
       </div>
       ${aba === "calendario" && html`<${PainelCalendario} />`}
       ${aba === "campanhas" && html`<${PainelCampanhas} />`}
-      ${aba === "clube" && html`<${PainelClube} />`}
       ${aba === "crm" && html`<${PainelCRM} />`}
     </div>
   `;
