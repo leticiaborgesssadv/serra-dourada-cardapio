@@ -95,6 +95,48 @@ function VendasGarcom({ mes, garcons, nomes }) {
   </div>`;
 }
 
+// Produtos por garçom, do relatório "Vendas por funcionários" do Colibri.
+const GRUPOS = ["Completões", "Panelinhas", "Chapas", "Cortes nobres", "Porções"];
+function ProdutosGarcom({ mes, nomes }) {
+  const [itens, setItens] = useState(null);
+  const [erro, setErro] = useState(false);
+  const [quem, setQuem] = useState("");
+  const [busca, setBusca] = useState("");
+  useEffect(() => {
+    let vale = true;
+    setItens(null); setErro(false);
+    sb.from("venda_produto_garcom").select("funcionario_id,produto,grupo,qtd,valor").eq("mes", mes + "-01").then((r) => { if (vale) { setErro(!!r.error); setItens(r.data || []); } });
+    return () => { vale = false; };
+  }, [mes]);
+  if (erro) return html`<div class="msg-erro" style="margin-bottom:12px">Não foi possível carregar os produtos por garçom.</div>`;
+  if (!itens || !itens.length) return null;
+  const soma = (l) => l.reduce((s, i) => s + Number(i.valor), 0);
+  const garcons = [...new Set(itens.map((i) => i.funcionario_id))].map((id) => ({ id, nome: nomes[id] || "?", itens: itens.filter((i) => i.funcionario_id === id) }))
+    .map((g) => ({ ...g, total: soma(g.itens), estrategico: soma(g.itens.filter((i) => i.grupo)) })).sort((a, b) => b.estrategico - a.estrategico);
+  const limpo = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const produtos = {};
+  itens.filter((i) => (!quem || i.funcionario_id === quem) && limpo(i.produto).includes(limpo(busca.trim()))).forEach((i) => { const p = (produtos[i.produto] = produtos[i.produto] || { nome: i.produto, qtd: 0, valor: 0 }); p.qtd += Number(i.qtd); p.valor += Number(i.valor); });
+  const lista = Object.values(produtos).sort((a, b) => b.valor - a.valor);
+  const num = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  return html`<div>
+    <div class="card"><h3>Vendas estratégicas por garçom</h3>
+      <div class="tabela-preview-wrap"><table class="tabela-preview"><thead><tr><th>Produtos</th>${garcons.map((g) => html`<th key=${g.id}>${g.nome}</th>`)}</tr></thead>
+        <tbody>${GRUPOS.map((n) => html`<tr key=${n}><td>${n}</td>${garcons.map((g) => { const l = g.itens.filter((i) => i.grupo === n); return html`<td>${formatarMoeda(soma(l))} <span style="color:var(--texto-suave)">(${num(l.reduce((s, i) => s + Number(i.qtd), 0))})</span></td>`; })}</tr>`)}
+          <tr><td><b>Total</b></td>${garcons.map((g) => html`<td><b>${formatarMoeda(g.estrategico)}</b></td>`)}</tr>
+          <tr><td>Parte da venda</td>${garcons.map((g) => html`<td>${num((g.estrategico / g.total) * 100)}%</td>`)}</tr></tbody></table></div>
+      <p class="desc-form" style="margin:10px 0 0;font-size:0.8rem;line-height:1.5">Entre parênteses, a quantidade vendida. Cortes nobres são os espetos de picanha e filé mignon.</p>
+    </div>
+    <div class="card"><h3>Produtos mais vendidos</h3>
+      <div class="linha-campos duas"><div><label>Garçom</label><select value=${quem} onChange=${(e) => setQuem(e.target.value)}><option value="">Todos</option>${garcons.map((g) => html`<option value=${g.id}>${g.nome}</option>`)}</select></div>
+        <div><label>Buscar produto</label><input type="text" value=${busca} onInput=${(e) => setBusca(e.target.value)} /></div></div>
+      ${!lista.length && html`<p class="vazio">Nenhum produto encontrado.</p>`}
+      ${lista.length > 0 && html`<div class="tabela-preview-wrap"><table class="tabela-preview"><thead><tr><th>Produto</th><th>Quantidade</th><th>Vendeu</th></tr></thead>
+        <tbody>${lista.slice(0, 15).map((p) => html`<tr key=${p.nome}><td>${p.nome}</td><td>${num(p.qtd)}</td><td>${formatarMoeda(p.valor)}</td></tr>`)}</tbody></table></div>`}
+      ${lista.length > 15 && html`<p class="desc-form" style="margin:10px 0 0;font-size:0.8rem">Mostrando 15 de ${lista.length}. Use a busca para achar os outros.</p>`}
+    </div>
+  </div>`;
+}
+
 function PainelMeta() {
   const mesHoje = isoDe(new Date()).slice(0, 7);
   const [mes, setMes] = useState(mesHoje);
@@ -164,6 +206,7 @@ function PainelMeta() {
     ${ok && html`<div style="color:var(--sucesso);margin-bottom:12px;font-size:0.86rem">${ok}</div>`}
     ${bar && html`<${CartaoBar} bar=${bar} />`}
     <${VendasGarcom} mes=${mes} garcons=${dados.garcons} nomes=${dados.nomes} />
+    <${ProdutosGarcom} mes=${mes} nomes=${dados.nomes} />
     ${!bar && barAnterior && mes >= mesHoje && html`<div class="card"><h3>Meta do bar</h3><p class="desc-form" style="margin-top:0">Ainda sem meta do bar neste mês.</p>
       <button class="botao-pequeno" type="button" onClick=${() => repetirMetaBar(barAnterior)}>Repetir a de ${nomeMes(barAnterior.mes.slice(0, 7))}: ${formatarMoeda(barAnterior.meta_bar)}</button></div>`}
     <div class="card">
