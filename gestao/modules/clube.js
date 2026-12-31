@@ -3,8 +3,8 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, formatarDataHora, formatarMoeda, hojeISO } from "../lib/supabase.js";
-import { calcularMes } from "./metas.js?v=39";
-import { escalaDoDia } from "./equipe.js?v=39";
+import { calcularMes, calcularBar } from "./metas.js?v=40";
+import { escalaDoDia } from "./equipe.js?v=40";
 
 const html = htm.bind(h);
 
@@ -49,14 +49,14 @@ async function buscarCasa() {
   const mes = hojeISO().slice(0, 7);
   const [vendas, meta, escala, equipe] = await Promise.all([
     sb.from("faturamento_dia").select("dia,almoco,noite").gte("dia", mes + "-01"),
-    sb.from("meta_faturamento").select("valor_meta").eq("mes", mes + "-01").maybeSingle(),
+    sb.from("meta_faturamento").select("valor_meta,meta_bar,faixas_bar").eq("mes", mes + "-01").maybeSingle(),
     sb.from("escala").select("*"), sb.from("funcionario").select("id,nome"),
   ]);
   if (vendas.error || meta.error || escala.error || equipe.error) return null;
   const nomes = Object.fromEntries(equipe.data.map((f) => [f.id, f.nome.split(" ")[0] === "Maria" ? f.nome.replace("Maria de ", "").split(" ").slice(0, f.nome.startsWith("Maria de") ? 1 : 2).join(" ") : f.nome.includes("Luzivan") ? "Luzivan" : f.nome.split(" ")[0]]));
   const turnos = escalaDoDia(escala.data, hojeISO()).filter((e) => e.entrada).sort((a, b) => (a.entrada < b.entrada ? -1 : 1));
   const valor = meta.data ? Number(meta.data.valor_meta) : 0;
-  return { valor, mes: calcularMes(mes, vendas.data, valor), turnos: turnos.map((e) => ({ nome: nomes[e.funcionario_id] || "?", hora: `${e.entrada.slice(0, 5)} às ${e.saida.slice(0, 5)}` })) };
+  return { valor, bar: calcularBar(mes, vendas.data, meta.data), mes: calcularMes(mes, vendas.data, valor), turnos: turnos.map((e) => ({ nome: nomes[e.funcionario_id] || "?", hora: `${e.entrada.slice(0, 5)} às ${e.saida.slice(0, 5)}` })) };
 }
 
 async function buscarDados() {
@@ -114,11 +114,14 @@ function Resumo({ dados, abrir }) {
 
   return html`<div>
     ${casa && html`<div class="colunas-financeiro" style="row-gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))">
-      <div class="card"><h3>Meta do mês</h3>
-        <div class="toggle-linha"><span>Vendido</span><b>${formatarMoeda(casa.mes.total)}</b></div>
-        <div class="toggle-linha"><span>Meta</span><b>${casa.valor ? formatarMoeda(casa.valor) : "não definida"}</b></div>
+      <div class="card"><h3>${casa.bar ? "Meta do bar (noite)" : "Meta do mês"}</h3>
+        ${casa.bar && html`<div class="toggle-linha"><span>Vendido à noite</span><b>${formatarMoeda(casa.bar.noite)}</b></div>
+          <div class="toggle-linha"><span>Meta</span><b>${formatarMoeda(casa.bar.meta)}</b></div>
+          <div class="toggle-linha"><span>${casa.bar.falta > 0 ? "Falta" : "Passou da meta em"}</span><b style="color:var(--dourado-claro)">${formatarMoeda(Math.abs(casa.bar.meta - casa.bar.noite))}</b></div>`}
+        <div class="toggle-linha"><span>${casa.bar ? "Vendido na casa toda" : "Vendido"}</span><b>${formatarMoeda(casa.mes.total)}</b></div>
+        ${(!casa.bar || casa.valor > 0) && html`<div class="toggle-linha"><span>${casa.bar ? "Meta da casa toda" : "Meta"}</span><b>${casa.valor ? formatarMoeda(casa.valor) : "não definida"}</b></div>`}
         ${casa.valor > 0 && html`<div class="toggle-linha"><span>${casa.mes.falta > 0 ? "Falta" : "Passou da meta em"}</span><b style="color:var(--dourado-claro)">${formatarMoeda(Math.abs(casa.valor - casa.mes.total))}</b></div>`}
-        <a class="botao-pequeno" style="display:inline-block;text-decoration:none;margin-top:8px" href="#/metas">${casa.valor ? "Ver detalhes" : "Definir a meta"}</a></div>
+        <a class="botao-pequeno" style="display:inline-block;text-decoration:none;margin-top:8px" href="#/metas">${casa.valor || casa.bar ? "Ver detalhes" : "Definir a meta"}</a></div>
       <div class="card"><h3>Escala de hoje</h3>
         ${!casa.turnos.length && html`<p class="vazio">Ninguém escalado hoje.</p>`}
         ${casa.turnos.map((t) => html`<div class="toggle-linha" style="font-size:0.84rem;padding:2px 0" key=${t.nome}><span>${t.nome}</span><span style="color:var(--texto-suave)">${t.hora}</span></div>`)}

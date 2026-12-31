@@ -6,7 +6,7 @@ import Cozinha from "./cozinha.js";
 
 const html = htm.bind(h);
 
-const VERSAO_CACHE = "39";
+const VERSAO_CACHE = "40";
 
 const MODULOS = [
   { rota: "clube", rotulo: "Clientes e atividades", pronto: true },
