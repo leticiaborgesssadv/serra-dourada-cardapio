@@ -51,8 +51,8 @@ function GraficoFaturamentoMensal() {
           tooltip: { callbacks: { label: (ctx) => formatarMoeda(ctx.parsed.y) } },
         },
         scales: {
-          y: { ticks: { color: "#9aa1a8", callback: (v) => formatarMoeda(v) }, grid: { color: "#383d42" } },
-          x: { ticks: { color: "#9aa1a8" }, grid: { display: false } },
+          y: { ticks: { color: "#cdbb99", callback: (v) => formatarMoeda(v) }, grid: { color: "#4a3520" } },
+          x: { ticks: { color: "#cdbb99" }, grid: { display: false } },
         },
       },
     });

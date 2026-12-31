@@ -210,99 +210,6 @@ function PainelEquipe() {
   `;
 }
 
-function PainelEscala() {
-  const [funcionarios, setFuncionarios] = useState([]);
-  const [escala, setEscala] = useState([]);
-  const [carregando, setCarregando] = useState(true);
-  const [funcionarioId, setFuncionarioId] = useState("");
-  const [diaSemana, setDiaSemana] = useState("1");
-  const [turno, setTurno] = useState("");
-  const [salvando, setSalvando] = useState(false);
-  const [erro, setErro] = useState("");
-
-  async function carregar() {
-    const [funcRes, escalaRes] = await Promise.all([
-      sb.from("funcionario").select("id,nome,papel").eq("ativo", true).order("nome"),
-      sb.from("escala").select("*"),
-    ]);
-    setFuncionarios(funcRes.data || []);
-    setEscala(escalaRes.data || []);
-    setCarregando(false);
-  }
-  useEffect(() => { carregar(); }, []);
-
-  const funcionariosPorId = useMemo(() => Object.fromEntries(funcionarios.map((f) => [f.id, f.nome])), [funcionarios]);
-
-  async function adicionar(ev) {
-    ev.preventDefault();
-    setErro("");
-    if (!funcionarioId || !turno.trim()) { setErro("Selecione o funcionário e informe o turno."); return; }
-    setSalvando(true);
-    const r = await sb.from("escala").insert({ funcionario_id: funcionarioId, dia_semana: Number(diaSemana), turno: turno.trim() });
-    setSalvando(false);
-    if (r.error) { setErro("Não foi possível salvar: " + r.error.message); return; }
-    setTurno("");
-    carregar();
-  }
-
-  async function remover(id) {
-    if (!confirm("Remover este turno da escala?")) return;
-    await sb.from("escala").delete().eq("id", id);
-    carregar();
-  }
-
-  if (carregando) return html`<p class="vazio">Carregando escala…</p>`;
-
-  return html`
-    <div class="colunas-financeiro">
-      <div>
-        <form class="card" onSubmit=${adicionar}>
-          <h3>Adicionar turno</h3>
-          <label>Funcionário</label>
-          <select value=${funcionarioId} onChange=${(e) => setFuncionarioId(e.target.value)}>
-            <option value="">Selecione…</option>
-            ${funcionarios.map((f) => html`<option value=${f.id}>${f.nome}</option>`)}
-          </select>
-          <div class="linha-campos">
-            <div>
-              <label>Dia da semana</label>
-              <select value=${diaSemana} onChange=${(e) => setDiaSemana(e.target.value)}>
-                ${DIAS.map((d, i) => html`<option value=${i}>${d}</option>`)}
-              </select>
-            </div>
-            <div><label>Turno</label><input type="text" value=${turno} onInput=${(e) => setTurno(e.target.value)} placeholder="Ex.: Jantar 18h-23h" /></div>
-          </div>
-          <button class="botao" type="submit" disabled=${salvando}>${salvando ? "Salvando…" : "Adicionar à escala"}</button>
-          ${erro && html`<div class="msg-erro">${erro}</div>`}
-        </form>
-      </div>
-      <div>
-        <h3 class="titulo-lista">Escala da semana</h3>
-        ${DIAS.map((dia, i) => {
-          const doDia = escala.filter((e) => e.dia_semana === i);
-          if (!doDia.length) return null;
-          return html`
-            <div class="card" key=${i} style="padding: 12px 16px;">
-              <h3 style="margin-bottom: 8px;">${dia}</h3>
-              <div class="lista-contas">
-                ${doDia.map((e) => html`
-                  <div class="item-conta" key=${e.id}>
-                    <div class="item-conta-rodape">
-                      <span>${funcionariosPorId[e.funcionario_id] || "?"} — ${e.turno}</span>
-                      <button class="botao-secundario-pequeno" onClick=${() => remover(e.id)}>Remover</button>
-                    </div>
-                  </div>
-                `)}
-              </div>
-            </div>
-          `;
-        })}
-        ${!escala.length && html`<p class="vazio">Nenhum turno cadastrado ainda.</p>`}
-      </div>
-    </div>
-  `;
-}
-
 function FormaChecklistItem({ ordemSeguinte, onSalvo }) {
   const [nome, setNome] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -843,7 +750,6 @@ export default function RH() {
       <h2>RH e equipe</h2>
       <div class="sub-tabs">
         <button class=${"sub-tab" + (aba === "equipe" ? " ativo" : "")} onClick=${() => setAba("equipe")}>Equipe</button>
-        <button class=${"sub-tab" + (aba === "escala" ? " ativo" : "")} onClick=${() => setAba("escala")}>Escala</button>
         <button class=${"sub-tab" + (aba === "checklists" ? " ativo" : "")} onClick=${() => setAba("checklists")}>Checklists</button>
         <button class=${"sub-tab" + (aba === "ferias" ? " ativo" : "")} onClick=${() => setAba("ferias")}>Férias</button>
         <button class=${"sub-tab" + (aba === "ocorrencias" ? " ativo" : "")} onClick=${() => setAba("ocorrencias")}>Ocorrências</button>
@@ -851,7 +757,6 @@ export default function RH() {
         <button class=${"sub-tab" + (aba === "documentos" ? " ativo" : "")} onClick=${() => setAba("documentos")}>Documentos</button>
       </div>
       ${aba === "equipe" && html`<${PainelEquipe} />`}
-      ${aba === "escala" && html`<${PainelEscala} />`}
       ${aba === "checklists" && html`<${PainelChecklists} />`}
       ${aba === "ferias" && html`<${PainelFerias} />`}
       ${aba === "ocorrencias" && html`<${PainelOcorrencias} />`}

@@ -1,5 +1,5 @@
 import { h } from "https://esm.sh/preact@10.19.6";
-import { useState, useEffect, useMemo } from "https://esm.sh/preact@10.19.6/hooks";
+import { useState, useEffect } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, getEstabelecimentoId, formatarMoeda } from "../lib/supabase.js";
 
@@ -16,99 +16,135 @@ function primeiroDiaMesISO() {
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
 }
-function diasNoMes() {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-}
-function diaAtualDoMes() {
-  return new Date().getDate();
-}
 function nomeMesAtual() {
   return new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 }
 
+const dois = (n) => String(n).padStart(2, "0");
+const isoDe = (d) => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+const nomeMes = (mes) => new Date(mes + "-01T12:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+const outroMes = (mes, n) => { const d = new Date(mes + "-01T12:00:00"); d.setMonth(d.getMonth() + n); return isoDe(d).slice(0, 7); };
+// Dias em que a casa abre: segunda a sábado, menos Natal e Ano-Novo.
+function diasAbertos(mes, depoisDe) {
+  const [a, m] = mes.split("-").map(Number), lista = [];
+  for (let i = 1; i <= new Date(a, m, 0).getDate(); i++) {
+    const dia = `${mes}-${dois(i)}`;
+    if (new Date(a, m - 1, i).getDay() !== 0 && !["12-25", "01-01"].includes(dia.slice(5)) && (!depoisDe || dia > depoisDe)) lista.push(dia);
+  }
+  return lista;
+}
+
+export function calcularMes(mes, vendas, meta) {
+  const doMes = vendas.filter((v) => v.dia.startsWith(mes)).sort((a, b) => (a.dia < b.dia ? -1 : 1));
+  const almoco = doMes.reduce((s, v) => s + Number(v.almoco), 0), noite = doMes.reduce((s, v) => s + Number(v.noite), 0);
+  const total = almoco + noite, ultimo = doMes.length ? doMes[doMes.length - 1].dia : "";
+  const restantes = diasAbertos(mes, ultimo).length, media = doMes.length ? total / doMes.length : 0;
+  const falta = meta ? Math.max(0, meta - total) : null;
+  return { doMes, almoco, noite, total, ultimo, restantes, media, falta, projecao: total + media * restantes, porDia: falta && restantes ? falta / restantes : 0 };
+}
+
 function PainelMeta() {
-  const [meta, setMeta] = useState(null);
-  const [faturamentoAtual, setFaturamentoAtual] = useState(0);
+  const mesHoje = isoDe(new Date()).slice(0, 7);
+  const [mes, setMes] = useState(mesHoje);
+  const [dados, setDados] = useState(null);
   const [valorMeta, setValorMeta] = useState("");
-  const [carregando, setCarregando] = useState(true);
-  const [salvando, setSalvando] = useState(false);
+  const [venda, setVenda] = useState({ dia: isoDe(new Date()), almoco: "", noite: "" });
   const [erro, setErro] = useState("");
+  const [ok, setOk] = useState("");
 
   async function carregar() {
-    const mes = primeiroDiaMesISO();
-    const [metaRes, vendasRes] = await Promise.all([
-      sb.from("meta_faturamento").select("*").eq("mes", mes).maybeSingle(),
-      sb.from("venda").select("valor_liquido, cancelado").gte("data_hora", new Date(mes + "T00:00:00").toISOString()),
+    const [m, v] = await Promise.all([
+      sb.from("meta_faturamento").select("mes,valor_meta"),
+      sb.from("faturamento_dia").select("dia,almoco,noite,contas").gte("dia", outroMes(mesHoje, -13) + "-01").order("dia"),
     ]);
-    setMeta(metaRes.data || null);
-    setValorMeta(metaRes.data ? metaRes.data.valor_meta : "");
-    const total = (vendasRes.data || []).filter((v) => !v.cancelado).reduce((acc, v) => acc + Number(v.valor_liquido), 0);
-    setFaturamentoAtual(total);
-    setCarregando(false);
+    if (m.error || v.error) { setErro("Não foi possível carregar as metas. Tente de novo."); return; }
+    setDados({ metas: Object.fromEntries(m.data.map((x) => [x.mes.slice(0, 7), Number(x.valor_meta)])), vendas: v.data });
   }
   useEffect(() => { carregar(); }, []);
+  useEffect(() => { if (dados) setValorMeta(dados.metas[mes] || ""); }, [dados, mes]);
 
-  async function salvar(ev) {
-    ev.preventDefault();
-    setErro("");
-    if (!valorMeta || Number(valorMeta) <= 0) { setErro("Informe um valor de meta maior que zero."); return; }
-    setSalvando(true);
+  async function salvarMeta(ev) {
+    ev.preventDefault(); setErro(""); setOk("");
+    if (!(Number(valorMeta) > 0)) { setErro("Informe um valor de meta maior que zero."); return; }
     try {
-      const estabelecimento_id = await getEstabelecimentoId();
-      const r = await sb.from("meta_faturamento").upsert(
-        { estabelecimento_id, mes: primeiroDiaMesISO(), valor_meta: Number(valorMeta) },
-        { onConflict: "estabelecimento_id,mes" }
-      );
-      if (r.error) { setErro("Não foi possível salvar: " + r.error.message); return; }
-      carregar();
-    } catch (e) { setErro("Erro de conexão."); }
-    finally { setSalvando(false); }
+      const r = await sb.from("meta_faturamento").upsert({ estabelecimento_id: await getEstabelecimentoId(), mes: mes + "-01", valor_meta: Number(valorMeta) }, { onConflict: "estabelecimento_id,mes" });
+      if (r.error) throw r.error;
+      setOk("Meta salva."); carregar();
+    } catch (e) { setErro("Não foi possível salvar a meta. Tente de novo."); }
+  }
+  async function salvarVenda(ev) {
+    ev.preventDefault(); setErro(""); setOk("");
+    if (!venda.dia || (venda.almoco === "" && venda.noite === "")) { setErro("Informe o dia e o valor do almoço ou da noite."); return; }
+    if (dados.vendas.some((v) => v.dia === venda.dia) && !confirm("Esse dia já tem venda lançada. Trocar pelos novos valores?")) return;
+    try {
+      const r = await sb.from("faturamento_dia").upsert({ estabelecimento_id: await getEstabelecimentoId(), dia: venda.dia, almoco: Number(venda.almoco || 0), noite: Number(venda.noite || 0), contas: null, fonte: "manual", atualizado_em: new Date().toISOString() }, { onConflict: "estabelecimento_id,dia" });
+      if (r.error) throw r.error;
+      setOk("Venda do dia salva."); setVenda({ ...venda, almoco: "", noite: "" }); carregar();
+    } catch (e) { setErro("Não foi possível salvar a venda. Tente de novo."); }
   }
 
-  if (carregando) return html`<p class="vazio">Carregando…</p>`;
+  if (!dados) return erro ? html`<div class="msg-erro">${erro}</div>` : html`<p class="vazio">Carregando…</p>`;
+  const meta = dados.metas[mes] || 0, r = calcularMes(mes, dados.vendas, meta);
+  const mesesComVenda = [...new Set(dados.vendas.map((v) => v.dia.slice(0, 7)))];
+  const anteriores = mesesComVenda.filter((m) => m < mes && dados.vendas.filter((v) => v.dia.startsWith(m)).length >= 20).slice(-3).map((m) => ({ m, total: calcularMes(m, dados.vendas).total }));
+  const base = anteriores.length ? anteriores[anteriores.length - 1] : null;
+  const arred = (n) => Math.round(n / 1000) * 1000;
+  const sugestoes = base ? [["Igual ao mês anterior", arred(base.total)], ["5% acima", arred(base.total * 1.05)], ["10% acima", arred(base.total * 1.1)]] : [];
+  const meses = [...new Set([...mesesComVenda.slice(-5), mesHoje, outroMes(mesHoje, 1)])].sort();
+  const pct = meta ? (r.total / meta) * 100 : 0;
+  const topo = Math.max(1, ...r.doMes.map((v) => Number(v.almoco) + Number(v.noite)));
 
-  const metaValor = meta ? Number(meta.valor_meta) : 0;
-  const percentual = metaValor > 0 ? Math.min(100, (faturamentoAtual / metaValor) * 100) : 0;
-  const dias = diasNoMes();
-  const diaAtual = diaAtualDoMes();
-  const projecao = diaAtual > 0 ? (faturamentoAtual / diaAtual) * dias : 0;
-
-  return html`
-    <div class="colunas-financeiro">
-      <div>
-        <form class="card" onSubmit=${salvar}>
-          <h3>Meta de faturamento — ${nomeMesAtual()}</h3>
-          <label>Valor da meta (R$)</label>
-          <input type="number" step="0.01" min="0.01" value=${valorMeta} onInput=${(e) => setValorMeta(e.target.value)} />
-          <button class="botao" type="submit" disabled=${salvando}>${salvando ? "Salvando…" : meta ? "Atualizar meta" : "Definir meta"}</button>
-          ${erro && html`<div class="msg-erro">${erro}</div>`}
-        </form>
+  return html`<div>
+    <div class="sub-tabs" style="flex-wrap:wrap">${meses.map((m) => html`<button key=${m} class=${"sub-tab" + (m === mes ? " ativo" : "")} onClick=${() => { setMes(m); setOk(""); setErro(""); }}>${nomeMes(m)}</button>`)}</div>
+    ${erro && html`<div class="msg-erro" style="margin-bottom:12px">${erro}</div>`}
+    ${ok && html`<div style="color:var(--sucesso);margin-bottom:12px;font-size:0.86rem">${ok}</div>`}
+    <div class="card">
+      <div class="meta-numeros">
+        <div><small>Vendido</small><strong>${formatarMoeda(r.total)}</strong></div>
+        <div><small>Meta</small><strong>${meta ? formatarMoeda(meta) : "não definida"}</strong></div>
+        <div><small>${meta && r.total >= meta ? "Passou da meta em" : "Falta"}</small><strong class=${meta && r.total >= meta ? "valor-destaque" : ""}>${meta ? formatarMoeda(Math.abs(meta - r.total)) : "—"}</strong></div>
       </div>
-      <div>
-        <div class="card">
-          <h3>Progresso do mês</h3>
-          ${!meta
-            ? html`<p class="vazio">Defina uma meta ao lado para acompanhar o progresso.</p>`
-            : html`
-              <div class="stat-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 14px;">
-                <div class="stat-box"><div class="stat-num">${formatarMoeda(faturamentoAtual)}</div><div class="stat-lbl">Atual</div></div>
-                <div class="stat-box"><div class="stat-num">${formatarMoeda(metaValor)}</div><div class="stat-lbl">Meta</div></div>
-              </div>
-              <div class="barra-linha">
-                <span class="rotulo">${percentual.toFixed(0)}%</span>
-                <div class="barra"><div class="barra-preenchida" style="width: ${percentual}%"></div></div>
-                <span class="valor">${formatarMoeda(faturamentoAtual)}</span>
-              </div>
-              <p class="desc-form" style="margin-top: 14px;">
-                Projeção de fechamento do mês (com base no ritmo atual): <strong style="color: var(--dourado-claro)">${formatarMoeda(projecao)}</strong>
-                ${projecao >= metaValor ? " — no ritmo de bater a meta." : " — abaixo do ritmo necessário para bater a meta."}
-              </p>
-            `}
-        </div>
+      ${meta > 0 && html`<div class="barra-linha" style="margin:14px 0 6px"><div class="barra" style="height:22px"><div class="barra-preenchida" style=${`width:${Math.min(100, pct)}%`}></div></div><span class="valor" style="width:52px;font-weight:700">${Math.floor(pct)}%</span></div>`}
+      <p class="desc-form" style="margin:10px 0 0;font-size:0.84rem;line-height:1.55">
+        ${meta > 0 && r.falta > 0 && r.restantes > 0 && html`Para bater a meta, precisa vender <b style="color:var(--dourado-claro)">${formatarMoeda(r.porDia)}</b>${r.restantes === 1 ? " no único dia aberto que resta. " : ` por dia nos ${r.restantes} dias abertos que restam. `}`}
+        ${r.doMes.length > 0 && html`A média foi de ${formatarMoeda(r.media)} por dia aberto. `}
+        ${r.doMes.length > 0 && r.restantes > 0 && html`Nesse ritmo, o mês fecha em ${formatarMoeda(r.projecao)}. `}
+        ${r.ultimo ? `Vendas até ${r.ultimo.slice(8)}/${r.ultimo.slice(5, 7)}, sem a taxa de serviço.` : "Ainda não há vendas neste mês."}
+      </p>
+    </div>
+    <div class="colunas-financeiro">
+      <form class="card" onSubmit=${salvarMeta}>
+        <h3>${meta ? "Mudar" : "Definir"} a meta de ${nomeMes(mes)}</h3>
+        <label>Valor da meta (R$)</label>
+        <input type="number" step="0.01" min="1" value=${valorMeta} onInput=${(e) => setValorMeta(e.target.value)} />
+        ${sugestoes.length > 0 && html`<p class="desc-form" style="margin:0 0 8px">Referência: ${nomeMes(base.m)}, ${formatarMoeda(base.total)}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${sugestoes.map(([t, v]) => html`<button type="button" class="botao-pequeno" key=${t} onClick=${() => setValorMeta(v)}>${t}: ${formatarMoeda(v).replace(",00", "")}</button>`)}</div>`}
+        <button class="botao" type="submit">Salvar meta</button>
+      </form>
+      <div class="card">
+        <h3>Almoço e noite</h3>
+        <div class="toggle-linha"><span>Almoço</span><b>${formatarMoeda(r.almoco)}</b></div>
+        <div class="toggle-linha"><span>Noite</span><b>${formatarMoeda(r.noite)}</b></div>
+        ${anteriores.length > 0 && html`<h3 style="margin-top:16px">Meses anteriores</h3>${[...anteriores].reverse().map((a) => html`<div class="toggle-linha" key=${a.m}><span>${nomeMes(a.m)}</span><span>${formatarMoeda(a.total)}</span></div>`)}`}
       </div>
     </div>
-  `;
+    ${r.doMes.length > 0 && html`<div class="card"><h3>Venda por dia</h3>
+      ${[...r.doMes].reverse().map((v) => { const t = Number(v.almoco) + Number(v.noite); return html`<div class="barra-linha" key=${v.dia}>
+        <span class="rotulo" style="width:74px">${v.dia.slice(8)}/${v.dia.slice(5, 7)} ${["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(v.dia + "T12:00:00").getDay()]}</span>
+        <div class="barra" title=${`Almoço ${formatarMoeda(v.almoco)}, noite ${formatarMoeda(v.noite)}`}><div class="barra-preenchida" style=${`width:${(t / topo) * 100}%`}></div></div>
+        <span class="valor">${formatarMoeda(t)}</span></div>`; })}
+    </div>`}
+    <form class="card" onSubmit=${salvarVenda}>
+      <h3>Lançar a venda de um dia</h3>
+      <p class="desc-form" style="margin-top:0">Use o fechamento do Colibri, sem a taxa de serviço.</p>
+      <div class="linha-campos">
+        <div><label>Dia</label><input type="date" max=${isoDe(new Date())} value=${venda.dia} onInput=${(e) => setVenda({ ...venda, dia: e.target.value })} /></div>
+        <div><label>Almoço (R$)</label><input type="number" step="0.01" min="0" value=${venda.almoco} onInput=${(e) => setVenda({ ...venda, almoco: e.target.value })} /></div>
+        <div><label>Noite (R$)</label><input type="number" step="0.01" min="0" value=${venda.noite} onInput=${(e) => setVenda({ ...venda, noite: e.target.value })} /></div>
+      </div>
+      <button class="botao" type="submit">Salvar venda do dia</button>
+    </form>
+  </div>`;
 }
 
 function PainelOrcamento() {
@@ -156,7 +192,7 @@ function PainelOrcamento() {
 
   if (carregando) return html`<p class="vazio">Carregando…</p>`;
 
-  const orcadoPorCategoria = useMemo(() => Object.fromEntries(orcamentos.map((o) => [o.categoria, Number(o.valor_orcado)])), [orcamentos]);
+  const orcadoPorCategoria = Object.fromEntries(orcamentos.map((o) => [o.categoria, Number(o.valor_orcado)]));
   const categoriasComDado = Array.from(new Set([...Object.keys(orcadoPorCategoria), ...Object.keys(realizado)]));
 
   return html`
@@ -205,9 +241,9 @@ export default function Metas() {
   const [aba, setAba] = useState("meta");
   return html`
     <div>
-      <h2>Metas e orçamento</h2>
+      <h2>Metas do mês</h2>
       <div class="sub-tabs">
-        <button class=${"sub-tab" + (aba === "meta" ? " ativo" : "")} onClick=${() => setAba("meta")}>Meta do mês</button>
+        <button class=${"sub-tab" + (aba === "meta" ? " ativo" : "")} onClick=${() => setAba("meta")}>Vendas e meta</button>
         <button class=${"sub-tab" + (aba === "orcamento" ? " ativo" : "")} onClick=${() => setAba("orcamento")}>Orçamento</button>
       </div>
       ${aba === "meta" ? html`<${PainelMeta} />` : html`<${PainelOrcamento} />`}

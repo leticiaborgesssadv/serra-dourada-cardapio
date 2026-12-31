@@ -6,10 +6,12 @@ import Cozinha from "./cozinha.js";
 
 const html = htm.bind(h);
 
-const VERSAO_CACHE = "38";
+const VERSAO_CACHE = "39";
 
 const MODULOS = [
   { rota: "clube", rotulo: "Clientes e atividades", pronto: true },
+  { rota: "metas", rotulo: "Metas do mês", pronto: true },
+  { rota: "equipe", rotulo: "Escala e ponto", pronto: true },
   { rota: "pedidos", rotulo: "Pedidos (WhatsApp)", pronto: true, caixa: true },
   { rota: "config-pedidos", rotulo: "Configurar pedidos", pronto: true },
   { rota: "reservas", rotulo: "Reservas", pronto: true, caixa: true },
@@ -23,7 +25,6 @@ const MODULOS = [
   { rota: "rh", rotulo: "RH e equipe", pronto: true },
   { rota: "documentos", rotulo: "Documentos e fiscal", pronto: true },
   { rota: "marketing", rotulo: "Marketing e CRM", pronto: true },
-  { rota: "metas", rotulo: "Metas e orçamento", pronto: true },
   { rota: "whatsapp", rotulo: "WhatsApp", pronto: true, caixa: true },
 ];
 
@@ -43,7 +44,7 @@ function Nav({ rotaAtual, nomeUsuario, onSair, contagemAlertas, modulos }) {
   return html`
     <nav class="gestao-nav">
       <div class="gestao-nav-topo">
-        <div class="gestao-nav-titulo">Serra Dourada<span>gestão</span></div>
+        <img class="logo-painel" src="../img/logo-serra.png" width="367" height="276" alt="Serra Dourada, gestão" />
         <a href="#/dashboard" class="nav-sino" title="Alertas pendentes">
           🔔
           ${contagemAlertas > 0 && html`<span class="nav-sino-contagem">${contagemAlertas > 9 ? "9+" : contagemAlertas}</span>`}
@@ -127,7 +128,8 @@ function App() {
     return html`
       <div class="tela-centro">
         <form class="card card-login" onSubmit=${entrar}>
-          <h2>Serra Dourada · Gestão</h2>
+          <img class="logo-painel" src="../img/logo-serra.png" width="367" height="276" alt="Serra Dourada" />
+          <h2>Gestão</h2>
           <p class="desc">Acesso da equipe.</p>
           <label>E-mail</label>
           <input type="email" value=${email} onInput=${(e) => setEmail(e.target.value)} autocomplete="username" />

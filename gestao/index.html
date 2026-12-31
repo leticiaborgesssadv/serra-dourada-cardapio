@@ -4,22 +4,43 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Gestão · Serra Dourada</title>
-<meta name="theme-color" content="#1b1e21" />
+<meta name="theme-color" content="#241608" />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
   :root {
-    --dourado: #c9a227; --dourado-claro: #e8c766; --marrom: #1b1e21;
-    --marrom-claro: #24282c; --marrom-card: #212427; --texto: #eef0f2;
-    --texto-suave: #9aa1a8; --erro: #e5484d; --alerta: #d99a3b; --sucesso: #4caf6d; --borda: #383d42;
-    --fundo-input: #16181b;
+    --dourado: #c9a227; --dourado-claro: #e8c766; --marrom: #1c1108;
+    --marrom-claro: #241608; --marrom-card: #2e1c0e; --texto: #f6ead0;
+    --texto-suave: #cdbb99; --erro: #ff8a80; --alerta: #f0b45c; --sucesso: #7bc98f; --borda: #4a3520;
+    --fundo-input: #150c05;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--marrom); color: var(--texto); }
-  h2 { margin: 0 0 4px; font-size: 1.2rem; color: var(--dourado-claro); }
+  body { margin: 0; min-height: 100vh; font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--marrom); color: var(--texto); }
+  h2 { margin: 0 0 4px; font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 1.5rem; color: var(--dourado-claro); }
+  .logo-painel { display: block; width: 104px; height: auto; background: #f4f4f4; border-radius: 12px; padding: 8px 10px; }
+  .card-login .logo-painel { width: 150px; margin: 0 auto 16px; }
+  textarea { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--borda); background: var(--fundo-input); color: var(--texto); font: inherit; font-size: 0.86rem; margin-bottom: 10px; }
+  :root { color-scheme: dark; }
+  .meta-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .meta-numeros small { display: block; font-size: 0.8rem; color: var(--texto-suave); margin-bottom: 2px; }
+  .meta-numeros strong { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tabela-escala { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 760px; font-size: 0.8rem; }
+  .tabela-escala th { text-align: left; padding: 6px; font-weight: 700; color: var(--texto-suave); }
+  .tabela-escala tbody th { color: var(--texto); font-size: 0.88rem; position: sticky; left: 0; background: var(--marrom); z-index: 1; }
+  .tabela-escala td { padding: 0; height: 62px; }
+  .turno { width: 100%; height: 100%; min-height: 62px; padding: 6px; border: 1px solid var(--borda); border-radius: 8px; background: var(--marrom-card); color: var(--texto); font: inherit; cursor: pointer; text-align: left; font-variant-numeric: tabular-nums; }
+  .turno small { display: block; color: inherit; opacity: 0.8; font-size: 0.72rem; margin-top: 2px; }
+  .turno.manha { background: var(--dourado); border-color: var(--dourado); color: #241608; }
+  .turno.noite { background: #5a3414; border-color: #7a4a20; }
+  .turno.folga, .turno.fechado { background: transparent; border-style: dashed; color: var(--texto-suave); }
+  .turno:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--dourado-claro); outline-offset: 2px; }
+  .link-nome { background: none; border: 0; padding: 4px 0; color: var(--dourado-claro); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--dourado-claro); }
   label { display: block; font-size: 0.8rem; margin-bottom: 5px; color: var(--texto-suave); }
   input, select {
@@ -118,13 +139,14 @@
     .gestao-nav-link { flex-shrink: 0; }
     .gestao-main { padding: 16px; }
     .stat-grid, .colunas-financeiro, .linha-campos { grid-template-columns: 1fr; }
+    .meta-numeros { grid-template-columns: 1fr; gap: 6px; } .meta-numeros > div { display: flex; justify-content: space-between; align-items: baseline; } .meta-numeros strong { font-size: 1.15rem; }
     .stat-grid.duas, .linha-campos.duas { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="./app.js?v=27"></script>
+<script type="module" src="./app.js?v=28"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
