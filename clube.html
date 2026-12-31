@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Clube Serra · Serra Dourada Bar e Restaurante</title>
 <meta name="theme-color" content="#241608" />
-<meta name="description" content="Quem é de casa tem vantagens. Faça parte do Clube Serra, o clube do Serra Dourada Bar e Restaurante. Cadastro gratuito." />
+<meta name="description" content="Aqui você é de casa. Faça parte do Clube Serra, o clube do Serra Dourada Bar e Restaurante. Cadastro gratuito." />
 <link rel="canonical" href="https://serradouradabar.com.br/clube" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://serradouradabar.com.br/clube" />
 <meta property="og:image" content="https://serradouradabar.com.br/img/og-serra.jpg" />
-<meta property="og:title" content="Clube Serra · Quem é de casa tem vantagens" />
+<meta property="og:title" content="Clube Serra · Aqui você é de casa" />
 <meta property="og:description" content="Faça parte do clube do Serra Dourada Bar e Restaurante. Cadastro gratuito." />
 
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
@@ -61,22 +61,43 @@
   .botao { width: 100%; padding: 15px 18px; border-radius: 10px; background: var(--dourado); color: #241608; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 52px; }
   .botao:disabled { opacity: 0.6; }
   .erro { color: #ffb4a8; font-size: 0.9rem; margin: 0 0 14px; }
-  .fim { text-align: center; padding: 48px 8px; }
-  .fim p { color: var(--texto-suave); line-height: 1.55; }
-  .voltar { display: inline-block; margin-top: 14px; padding: 12px; color: var(--dourado-claro); font-weight: 600; }
+  .fim { text-align: center; padding: 20px 0 8px; }
+  .fim h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 8px; outline: none; overflow-wrap: anywhere; }
+  .fim p { color: var(--texto-suave); line-height: 1.55; margin: 0; }
+  .cartao { background: #f4f4f4; color: #241608; border-radius: 18px; margin: 24px 0 26px; padding: 18px 20px 20px; text-align: left; border-bottom: 8px solid var(--dourado); }
+  .cartao img { display: block; width: 116px; height: auto; margin: 0 0 22px -4px; }
+  .cartao strong { display: block; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .cartao span { display: block; margin-top: 4px; font-size: 0.9rem; font-weight: 600; color: #6b5236; }
+  .fim .passo { color: var(--texto); font-weight: 600; margin-bottom: 14px; text-wrap: balance; }
+  a.botao { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .numero { display: block; font-size: 0.88rem; margin-top: 10px !important; }
+  .atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 26px 0 14px; }
+  .atalhos a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px; border: 1px solid var(--dourado); border-radius: 10px; color: var(--dourado-claro); font-weight: 700; font-size: 0.95rem; text-decoration: none; line-height: 1.3; }
+  .aviso { background: var(--marrom-card); border-radius: 12px; padding: 13px 16px; margin: 0 0 22px !important; font-size: 0.9rem; color: var(--texto) !important; }
+  .fim h2 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.25rem; color: var(--dourado-claro); margin: 34px 0 4px; text-align: left; }
+  .dicas { list-style: none; margin: 0; padding: 0; text-align: left; }
+  .dicas a { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; min-height: 64px; border-bottom: 1px solid var(--borda); color: var(--texto); text-decoration: none; }
+  .dicas b { display: block; font-size: 1rem; }
+  .dicas small { display: block; color: var(--texto-suave); font-size: 0.88rem; line-height: 1.4; margin-top: 2px; }
+  .dicas i { flex: none; font-style: normal; font-weight: 700; font-size: 0.9rem; color: var(--dourado-claro); }
+  .voltar { display: block; padding: 12px; color: var(--texto-suave); font-weight: 600; font-size: 0.92rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cartao { animation: chegar .5s cubic-bezier(.2,.8,.3,1) both; }
+    @keyframes chegar { from { opacity: 0; transform: translateY(18px); } }
+  }
   .isca { position: absolute; left: -9999px; }
   .escondido { display: none !important; }
 </style>
 </head>
 <body>
   <div class="previa escondido" id="previa">Prévia: nada do que for preenchido aqui é gravado.</div>
-  <div class="topo">
+  <div class="topo" id="topo">
     <img class="logo" src="img/logo-serra.png" width="367" height="276" alt="Serra Dourada Bar e Restaurante" />
   </div>
 
   <main>
     <div id="tela-form">
-      <h1>Quem é de casa tem vantagens.</h1>
+      <h1>Aqui você é de casa.</h1>
       <p class="intro">Faça parte do Clube Serra e tenha acesso às nossas novidades e experiências exclusivas.</p>
 
       <form id="form-cadastro" novalidate>
@@ -121,9 +142,28 @@
 
     <div id="tela-fim" class="fim escondido">
       <h1 tabindex="-1" id="titulo-fim">Você é de casa!</h1>
-      <p id="texto-fim">Obrigado por fazer parte do Clube Serra.</p>
-      <p id="salve" class="escondido">Salve o nosso número na agenda para as mensagens chegarem até você: <strong style="white-space:nowrap">(62) 98239-0476</strong>.</p>
-      <a class="voltar" href="./">Conhecer o site</a>
+      <p id="texto-fim">Seu cadastro está pronto. Obrigado por fazer parte do Clube Serra.</p>
+
+      <div class="cartao" id="cartao">
+        <img src="img/logo-serra.png" width="367" height="276" alt="Serra Dourada Bar e Restaurante" />
+        <strong id="cartao-nome"></strong>
+        <span id="cartao-desde"></span>
+        <span id="cartao-niver" class="escondido"></span>
+      </div>
+
+      <p class="aviso escondido" id="aviso">Fim de ano: dia 31/12 só almoço, das 11h às 14h. Dia 01/01 fechado. Voltamos sábado, 02/01.</p>
+      <p class="passo" id="passo">Salve o nosso número para pedir e reservar com facilidade.</p>
+      <a class="botao" href="serra-dourada.vcf">Salvar contato do Serra</a>
+      <p class="numero">WhatsApp (62) 98239-0476</p>
+
+      <h2 id="titulo-dicas">Te esperamos por aqui</h2>
+      <ul class="dicas" id="dicas"></ul>
+
+      <div class="atalhos">
+        <a href="cardapio-visual.html">Ver o cardápio</a>
+        <a href="https://wa.me/?text=Entrei%20no%20Clube%20Serra%2C%20do%20Serra%20Dourada%20Bar%20e%20Restaurante.%20O%20cadastro%20%C3%A9%20gratuito%3A%20https%3A%2F%2Fserradouradabar.com.br%2Fclube%3Fo%3Dwhatsapp" target="_blank" rel="noopener">Convidar um amigo</a>
+      </div>
+      <a class="voltar" href="https://g.page/r/CZaydLnugycBEBM/review" target="_blank" rel="noopener">Conte no Google como foi sua experiência</a>
     </div>
 </main>
 
@@ -167,15 +207,53 @@
     }
   } catch (e) {}
 
+  // Tela final: mostra até 3 sugestões, conforme o que a pessoa marcou.
+  var ZAP = "https://wa.me/5562982390476?text=";
+  var DICAS = {
+    almoco: ["Almoço", "Segunda a sábado, das 11h às 14h", "almoco-marmitex.html", "Ver"],
+    delivery: ["Marmitex", "Segunda a sábado, das 11h às 14h", ZAP + encodeURIComponent("Oi! Quero pedir uma marmitex."), "Pedir"],
+    happy_hour: ["Happy hour", "Segunda a sábado, a partir das 16h", "cardapio-visual.html", "Ver"],
+    musica: ["Música ao vivo", "Toda sexta-feira", ZAP + encodeURIComponent("Oi! Quero reservar uma mesa para sexta-feira."), "Reservar"],
+    eventos: ["Jantinha e espetinhos", "Segunda a sábado, a partir das 18h", "jantinha-espetinhos.html", "Ver"]
+  };
+  function montarDicas() {
+    var marcados = Array.prototype.map.call(document.querySelectorAll('input[name="gosto"]:checked'), function (c) { return c.value; });
+    if (marcados.length) el("titulo-dicas").textContent = "Para o que você gosta";
+    (marcados.length ? marcados : ["almoco", "happy_hour", "musica"]).slice(0, 3).forEach(function (k) {
+      var d = DICAS[k], li = document.createElement("li"), a = document.createElement("a");
+      a.href = d[2]; a.innerHTML = "<div><b></b><small></small></div><i></i>";
+      a.querySelector("b").textContent = d[0]; a.querySelector("small").textContent = d[1]; a.querySelector("i").textContent = d[3];
+      li.appendChild(a); el("dicas").appendChild(li);
+    });
+  }
+
   function concluir(r) {
+    montarDicas();
+    if (Date.now() < Date.parse("2027-01-02T11:00:00-03:00")) el("aviso").classList.remove("escondido");
     if (r.situacao === "ja_membro") {
+      // Quem já é membro não vê cartão: só o telefone foi digitado, não há confirmação de quem é.
       el("titulo-fim").textContent = "Você já é de casa!";
       el("texto-fim").textContent = "Este WhatsApp já faz parte do Clube Serra.";
+      el("cartao").classList.add("escondido");
+      el("passo").style.marginTop = "28px";
+    } else {
+      var nome = el("nome").value.trim().replace(/\s+/g, " "), hoje = new Date();
+      var primeiro = nome.split(" ")[0];
+      el("titulo-fim").textContent = "Você é de casa, " + primeiro.charAt(0).toUpperCase() + primeiro.slice(1) + "!";
+      el("cartao-nome").textContent = nome;
+      el("cartao-desde").textContent = "Clube Serra, desde " + MESES[hoje.getMonth()].toLowerCase() + " de " + hoje.getFullYear();
+      var dn = Number(el("dia").value), mn = Number(el("mes").value);
+      if (dn && mn) {
+        el("cartao-niver").textContent = "Aniversário: " + dn + " de " + MESES[mn - 1].toLowerCase();
+        el("cartao-niver").classList.remove("escondido");
+      }
     }
-    if (el("aceite").checked) el("salve").classList.remove("escondido");
+    if (el("aceite").checked) el("passo").textContent = "Falta só um passo: salve o nosso número para as novidades chegarem até você.";
+    el("topo").classList.add("escondido");
     el("tela-form").classList.add("escondido");
     el("tela-fim").classList.remove("escondido");
-    el("titulo-fim").focus();
+    el("titulo-fim").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
   el("form-cadastro").addEventListener("submit", async function (ev) {
