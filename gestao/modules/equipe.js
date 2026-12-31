@@ -38,7 +38,9 @@ async function buscarTudo(montar) {
 
 function Escala({ funcionarios, escala, recarregar }) {
   const hoje = hojeISO();
-  const periodos = [...new Map(escala.filter((e) => e.inicio).map((e) => [e.inicio, { inicio: e.inicio, fim: e.fim }])).values()].sort((a, b) => (a.inicio < b.inicio ? -1 : 1));
+  // Quem sai no meio do período tem "fim" próprio; o período vai até o maior fim (ou fica aberto).
+  const fimDe = (inicio) => { const f = escala.filter((e) => e.inicio === inicio).map((e) => e.fim); return f.includes(null) ? null : f.sort().pop(); };
+  const periodos = [...new Set(escala.filter((e) => e.inicio).map((e) => e.inicio))].map((inicio) => ({ inicio, fim: fimDe(inicio) })).sort((a, b) => (a.inicio < b.inicio ? -1 : 1));
   const atual = periodos.filter((p) => p.inicio <= hoje && (!p.fim || p.fim >= hoje)).pop() || periodos[periodos.length - 1];
   const [escolhido, setEscolhido] = useState(atual ? atual.inicio : "");
   const [form, setForm] = useState(null);
@@ -50,6 +52,7 @@ function Escala({ funcionarios, escala, recarregar }) {
   const linhas = escala.filter((e) => e.inicio === periodo.inicio);
   const naEscala = funcionarios.filter((f) => linhas.some((e) => e.funcionario_id === f.id))
     .sort((a, b) => { const e = (f) => Math.min(...linhas.filter((l) => l.funcionario_id === f.id && l.entrada).map((l) => emMin(l.entrada)), 9999); return e(a) - e(b) || a.nome.localeCompare(b.nome); });
+  const saiu = (f) => { const fim = linhas.find((l) => l.funcionario_id === f.id).fim; return fim && fim !== periodo.fim ? fim : ""; };
   const semEscala = funcionarios.filter((f) => f.ativo && f.papel !== "gerencia" && !naEscala.includes(f));
 
   function abrir(f, d) {
@@ -63,7 +66,7 @@ function Escala({ funcionarios, escala, recarregar }) {
     setSalvando(true);
     const r = folga
       ? (form.id ? await sb.from("escala").delete().eq("id", form.id).select("id") : { data: [1] })
-      : await sb.from("escala").upsert({ funcionario_id: form.f.id, dia_semana: form.d, inicio: periodo.inicio, fim: periodo.fim, entrada: form.entrada, saida: form.saida, intervalo_de: form.de || null, intervalo_ate: form.ate || null, turno: form.obs.trim() || null }, { onConflict: "funcionario_id,inicio,dia_semana" }).select("id");
+      : await sb.from("escala").upsert({ funcionario_id: form.f.id, dia_semana: form.d, inicio: periodo.inicio, fim: (linhas.find((l) => l.funcionario_id === form.f.id) || periodo).fim, entrada: form.entrada, saida: form.saida, intervalo_de: form.de || null, intervalo_ate: form.ate || null, turno: form.obs.trim() || null }, { onConflict: "funcionario_id,inicio,dia_semana" }).select("id");
     setSalvando(false);
     if (r.error || !r.data.length) { setErro("Não foi possível salvar. Tente de novo."); return; }
     setForm(null); recarregar();
@@ -86,7 +89,7 @@ function Escala({ funcionarios, escala, recarregar }) {
     </form>`}
     <div class="tabela-preview-wrap"><table class="tabela-escala">
       <thead><tr><th>Equipe</th>${[1, 2, 3, 4, 5, 6].map((d) => html`<th key=${d}>${DIAS[d]}</th>`)}</tr></thead>
-      <tbody>${naEscala.map((f) => html`<tr key=${f.id}><th>${apelido(f.nome)}</th>
+      <tbody>${naEscala.map((f) => html`<tr key=${f.id}><th>${apelido(f.nome)}${saiu(f) && html`<small style="display:block;font-weight:400;color:var(--alerta)">Até ${br(saiu(f))}</small>`}</th>
         ${[1, 2, 3, 4, 5, 6].map((d) => {
           const e = linhas.find((l) => l.funcionario_id === f.id && l.dia_semana === d);
           const tipo = !e ? "folga" : !e.entrada ? "fechado" : emMin(e.entrada) < 720 ? "manha" : "noite";

@@ -3,8 +3,8 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, formatarDataHora, formatarMoeda, hojeISO } from "../lib/supabase.js";
-import { calcularMes, calcularBar } from "./metas.js?v=41";
-import { escalaDoDia } from "./equipe.js?v=41";
+import { calcularMes, calcularBar } from "./metas.js?v=42";
+import { escalaDoDia } from "./equipe.js?v=42";
 
 const html = htm.bind(h);
 
