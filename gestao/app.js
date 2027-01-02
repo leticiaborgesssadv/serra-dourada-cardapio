@@ -7,6 +7,7 @@ import Cozinha from "./cozinha.js";
 const html = htm.bind(h);
 
 const VERSAO_CACHE = "42";
+const PAPEIS_COM_ACESSO = ["gerencia", "cozinha", "caixa"];
 
 const MODULOS = [
   { rota: "clube", rotulo: "Clientes e atividades", pronto: true },
@@ -40,7 +41,7 @@ function EmConstrucao({ rotulo }) {
   return html`<div class="em-construcao"><h2>${rotulo}</h2><p>Este módulo ainda não foi construído. Fale com o Claude para priorizá-lo.</p></div>`;
 }
 
-function Nav({ rotaAtual, nomeUsuario, onSair, contagemAlertas, modulos }) {
+function Nav({ rotaAtual, nomeUsuario, onSair, contagemAlertas, modulos, editaSite }) {
   return html`
     <nav class="gestao-nav">
       <div class="gestao-nav-topo">
@@ -56,6 +57,10 @@ function Nav({ rotaAtual, nomeUsuario, onSair, contagemAlertas, modulos }) {
             ${m.rotulo}
           </a>
         `)}
+      </div>
+      <div class="gestao-nav-site">
+        ${editaSite && html`<a href="../admin/" target="_blank" rel="noopener">Editar o site</a>`}
+        <a href="../">Ver o site</a>
       </div>
       <div class="gestao-nav-rodape">
         <div class="gestao-nav-usuario">${nomeUsuario}</div>
@@ -74,6 +79,13 @@ async function salvarAcesso(email, senha, salvar) {
     localStorage.setItem(CHAVE_EMAIL, email);
     if (window.PasswordCredential) await navigator.credentials.store(new PasswordCredential({ id: email, password: senha, name: "Gestão Serra Dourada" }));
   } catch (e) { /* navegador sem suporte: ele mesmo oferece salvar pelo formulário */ }
+}
+
+// Marca neste navegador que a pessoa tem acesso ao painel: a página inicial do site só mostra "Meu painel" com esta marca.
+const CHAVE_PAINEL = "sd_painel";
+function marcarPainel(temAcesso) {
+  if (AMBIENTE === "teste") return;
+  try { if (temAcesso) localStorage.setItem(CHAVE_PAINEL, "1"); else localStorage.removeItem(CHAVE_PAINEL); } catch (e) { /* sem armazenamento: o botão só não aparece */ }
 }
 
 function App() {
@@ -99,7 +111,10 @@ function App() {
     if (!sessao) { setFuncionario(null); return; }
     setChecandoAcesso(true);
     sb.from("funcionario").select("id,nome,papel,ativo").eq("user_id", sessao.user.id).maybeSingle()
-      .then((r) => setFuncionario(r.data || false))
+      .then((r) => {
+        setFuncionario(r.data || false);
+        if (!r.error) marcarPainel(!!r.data && r.data.ativo && PAPEIS_COM_ACESSO.includes(r.data.papel));
+      })
       .finally(() => setChecandoAcesso(false));
   }, [sessao && sessao.user.id]); // só quando troca a pessoa: voltar para a aba renova a sessão e não pode reiniciar a tela
 
@@ -133,6 +148,7 @@ function App() {
   }
 
   async function sair() {
+    marcarPainel(false);
     await sb.auth.signOut({ scope: "local" }); // sai só deste aparelho, sem derrubar os outros
   }
 
@@ -162,7 +178,7 @@ function App() {
     return html`<div class="tela-centro"><p>Verificando acesso…</p></div>`;
   }
 
-  if (!funcionario || !funcionario.ativo || !["gerencia", "cozinha", "caixa"].includes(funcionario.papel)) {
+  if (!funcionario || !funcionario.ativo || !PAPEIS_COM_ACESSO.includes(funcionario.papel)) {
     return html`
       <div class="tela-centro">
         <div class="card">
@@ -188,7 +204,7 @@ function App() {
 
   return html`
     <div class="gestao-shell">
-      <${Nav} rotaAtual=${rota} nomeUsuario=${funcionario.nome} onSair=${sair} contagemAlertas=${contagemAlertas} modulos=${permitidos} />
+      <${Nav} rotaAtual=${rota} nomeUsuario=${funcionario.nome} onSair=${sair} contagemAlertas=${contagemAlertas} modulos=${permitidos} editaSite=${funcionario.papel === "gerencia"} />
       <main class="gestao-main">
         ${def.pronto && modulo ? h(modulo, {}) : html`<${EmConstrucao} rotulo=${def.rotulo} />`}
       </main>
