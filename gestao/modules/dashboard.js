@@ -29,6 +29,23 @@ async function buscarVendas(desde) {
   if (r.error) throw r.error;
   return r.data || [];
 }
+// Pagamentos dos comprovantes do Notion (tabela pagamento_feito). O que é pessoal fica separado da conta do bar.
+const PESSOAL = "Pessoal / família";
+const somarValores = (lista) => lista.reduce((acc, p) => acc + Math.round(Number(p.valor || 0) * 100), 0) / 100;
+async function buscarPagamentos(desde, ate) {
+  const tudo = [];
+  for (let de = 0; ; de += 1000) {
+    const r = await sb.from("pagamento_feito").select("dia,categoria,valor").gte("dia", desde).lte("dia", ate).order("notion_id").range(de, de + 999);
+    if (r.error) throw r.error;
+    tudo.push(...r.data);
+    if (r.data.length < 1000) return tudo;
+  }
+}
+function contaDoMes(vendido, pagamentos) {
+  const bar = somarValores(pagamentos.filter((p) => p.categoria !== PESSOAL));
+  const pessoal = somarValores(pagamentos.filter((p) => p.categoria === PESSOAL));
+  return { vendido, bar, pessoal, sobra: vendido - bar, sobraFinal: vendido - bar - pessoal, semValor: pagamentos.filter((p) => p.valor === null).length };
+}
 async function buscarGarcons(mes) {
   const [v, f] = await Promise.all([
     sb.from("venda_garcom_dia").select("funcionario_id,dia,venda").gte("dia", mes + "-01").lte("dia", mes + "-" + dois(new Date(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0).getDate())),
@@ -189,12 +206,13 @@ function VisaoGeral() {
     async function carregar() {
       const hojeIso = isoDe(new Date()), mesAtual = hojeIso.slice(0, 7), mesPassado = mesAnterior(mesAtual);
       const inicioPassado = new Date(mesPassado + "-01T00:00:00").toISOString();
-      const [vendas, comprasRes, comprasMesPassadoRes, contasPagarRes, insumosRes] = await Promise.all([
+      const [vendas, comprasRes, comprasMesPassadoRes, contasPagarRes, insumosRes, pagamentos] = await Promise.all([
         buscarVendas(mesPassado + "-01"),
         sb.from("compra").select("quantidade, custo_unitario").gte("created_at", inicioDoMesISO()),
         sb.from("compra").select("quantidade, custo_unitario").gte("created_at", inicioPassado).lt("created_at", inicioDoMesISO()),
         sb.from("conta_pagar").select("valor, status, vencimento, pago_em"),
         sb.from("insumo").select("nome, estoque_atual, ponto_reposicao"),
+        buscarPagamentos(mesPassado + "-01", hojeIso),
       ]);
 
       const ultimo = vendas[vendas.length - 1] || null;
@@ -207,21 +225,18 @@ function VisaoGeral() {
       const comprasMesPassado = (comprasMesPassadoRes.data || []).reduce((acc, c) => acc + Number(c.quantidade) * Number(c.custo_unitario), 0);
 
       const contas = contasPagarRes.data || [];
-      const inicioMes = mesAtual + "-01";
-      const despesasPagasMes = contas
-        .filter((c) => c.status === "pago" && c.pago_em && c.pago_em >= inicioMes)
-        .reduce((acc, c) => acc + Number(c.valor), 0);
       const abertas = contas.filter((c) => c.status === "a_vencer");
       const vencidas = abertas.filter((c) => diasAte(c.vencimento) < 0);
       const vencendo7 = abertas.filter((c) => { const d = diasAte(c.vencimento); return d >= 0 && d <= 7; });
 
-      const resultadoEstimadoMes = faturamentoMes - despesasPagasMes - comprasMes;
+      const contaMes = contaDoMes(faturamentoMes, pagamentos.filter((p) => p.dia.startsWith(mesAtual)));
+      const contaPassado = contaDoMes(somar(doMesPassado), pagamentos.filter((p) => p.dia.startsWith(mesPassado)));
 
       const insumosBaixos = (insumosRes.data || []).filter((i) => Number(i.estoque_atual) <= Number(i.ponto_reposicao));
 
       setDados({
-        ultimo, faturamentoMes, ateDia, mesmoPeriodo, faturamentoMesPassado: somar(doMesPassado), mesPassado,
-        comprasMes, comprasMesPassado, despesasPagasMes, resultadoEstimadoMes,
+        ultimo, faturamentoMes, ateDia, mesmoPeriodo, mesPassado,
+        comprasMes, comprasMesPassado, contaMes, contaPassado, emAberto: somarValores(abertas),
         vencidas, vencendo7,
         insumosBaixos,
       });
@@ -252,10 +267,20 @@ function VisaoGeral() {
         <div class="stat-grid">
           <div class="stat-box"><div class="stat-num">${formatarMoeda(d.faturamentoMes)}<${Variacao} atual=${d.faturamentoMes} anterior=${d.mesmoPeriodo} /></div><div class="stat-lbl">${d.ateDia ? `Vendas até o dia ${d.ateDia}, comparado ao mesmo período do mês passado` : "Ainda sem vendas neste mês"}</div></div>
           <div class="stat-box"><div class="stat-num">${formatarMoeda(d.comprasMes)}<${Variacao} atual=${d.comprasMes} anterior=${d.comprasMesPassado} /></div><div class="stat-lbl">Compras vs mês passado</div></div>
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.despesasPagasMes)}</div><div class="stat-lbl">Despesas pagas</div></div>
-          <div class="stat-box ${d.resultadoEstimadoMes < 0 ? "stat-erro" : "stat-ok"}"><div class="stat-num">${formatarMoeda(d.resultadoEstimadoMes)}</div><div class="stat-lbl">Resultado estimado</div></div>
+          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.contaMes.bar)}</div><div class="stat-lbl">Pagamentos do bar</div></div>
+          <div class="stat-box ${d.contaMes.sobra < 0 ? "stat-erro" : ""}"><div class="stat-num">${formatarMoeda(d.contaMes.sobra)}</div><div class="stat-lbl">Sobra dos pagamentos registrados</div></div>
         </div>
-        <p class="desc-form">Mês passado inteiro: ${formatarMoeda(d.faturamentoMesPassado)}. Resultado estimado = vendas − despesas pagas − compras do mês. Não inclui folha, impostos e outras despesas ainda não lançadas como conta a pagar.</p>
+        <p class="desc-form">As vendas vão até ontem e os pagamentos até o último comprovante do Notion, por isso a sobra pode ficar negativa no começo do mês.</p>
+      </${Secao}>
+
+      <${Secao} titulo=${`Mês passado: ${nomeMes(d.mesPassado)}`}>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.contaPassado.vendido)}</div><div class="stat-lbl">Vendas</div></div>
+          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.contaPassado.bar)}</div><div class="stat-lbl">Pagamentos do bar</div></div>
+          <div class="stat-box ${d.contaPassado.sobra < 0 ? "stat-erro" : ""}"><div class="stat-num">${formatarMoeda(d.contaPassado.sobra)}</div><div class="stat-lbl">Sobra dos pagamentos registrados</div></div>
+          <div class="stat-box ${d.contaPassado.sobraFinal < 0 ? "stat-erro" : ""}"><div class="stat-num">${formatarMoeda(d.contaPassado.sobraFinal)}</div><div class="stat-lbl">Sobra depois do pessoal (${formatarMoeda(d.contaPassado.pessoal)})</div></div>
+        </div>
+        <div class="alerta-banner" style="margin-top:14px"><strong>A sobra não é o lucro.</strong> É o que foi vendido menos os comprovantes do Notion. Ainda faltam taxas da maquininha e do iFood, débitos automáticos, compras em dinheiro${d.emAberto > 0 ? ` e ${formatarMoeda(d.emAberto)} em contas em aberto` : ""}.${d.contaPassado.semValor ? ` ${d.contaPassado.semValor} comprovante(s) do mês passado estão sem valor.` : ""} <a href="#/financeiro" style="color:inherit">Ver os pagamentos</a></div>
       </${Secao}>
 
       <${GraficoFaturamentoMensal} />
@@ -316,12 +341,11 @@ async function gerarRelatorio(periodo) {
   else { inicio = hojeIso.slice(0, 7) + "-01"; rotuloPeriodo = "este mês"; }
   const fim = periodo === "ultimo" ? inicio : periodo === "passado" ? isoDe(new Date(hoje.getFullYear(), hoje.getMonth(), 0)) : hojeIso;
 
-  const [contasRes, alertas] = await Promise.all([
-    sb.from("conta_pagar").select("valor").eq("status", "pago").gte("pago_em", inicio).lte("pago_em", fim),
+  const [pagamentos, alertas] = await Promise.all([
+    buscarPagamentos(inicio, fim),
     coletarAlertas(),
   ]);
   const vendas = todas.filter((v) => v.dia >= inicio && v.dia <= fim);
-  const despesasPagas = (contasRes.data || []).reduce((acc, c) => acc + Number(c.valor), 0);
   const vencidos = alertas.filter((a) => a.dias < 0);
 
   const linhas = [
@@ -329,7 +353,7 @@ async function gerarRelatorio(periodo) {
     ``,
     vendas.length ? `Vendas: ${formatarMoeda(somar(vendas))}` : `Ainda não há vendas no período.`,
     ...(vendas.length ? [`Almoço: ${formatarMoeda(vendas.reduce((a, v) => a + Number(v.almoco), 0))}`, `Noite: ${formatarMoeda(vendas.reduce((a, v) => a + Number(v.noite), 0))}`, `Contas: ${somarContas(vendas)}`, `Média por conta: ${formatarMoeda(ticketDe(vendas))}`] : []),
-    `Despesas pagas no período: ${formatarMoeda(despesasPagas)}`,
+    `Pagamentos do bar no período (comprovantes do Notion): ${formatarMoeda(contaDoMes(0, pagamentos).bar)}`,
     ``,
     vencidos.length ? `Atenção: ${vencidos.length} item(ns) vencido(s) — veja a aba Alertas.` : `Sem pendências vencidas no momento.`,
   ];

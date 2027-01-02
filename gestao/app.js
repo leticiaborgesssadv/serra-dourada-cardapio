@@ -6,7 +6,7 @@ import Cozinha from "./cozinha.js";
 
 const html = htm.bind(h);
 
-const VERSAO_CACHE = "44";
+const VERSAO_CACHE = "45";
 const PAPEIS_COM_ACESSO = ["gerencia", "cozinha", "caixa"];
 
 const MODULOS = [
