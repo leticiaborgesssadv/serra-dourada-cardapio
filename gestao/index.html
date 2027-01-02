@@ -59,6 +59,9 @@
 
   .tela-centro { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .card-login { max-width: 340px; width: 100%; }
+  .opcao-login { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 6px; font-size: 0.86rem; cursor: pointer; }
+  .opcao-login input { width: 18px; margin: 0; }
+  .opcao-login + .botao { margin-top: 8px; }
   .card-login .desc { font-size: 0.82rem; color: var(--texto-suave); margin: 0 0 14px; }
 
   .gestao-shell { display: flex; min-height: 100vh; }
@@ -146,7 +149,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="./app.js?v=31"></script>
+<script type="module" src="./app.js?v=32"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));

@@ -65,14 +65,24 @@ function Nav({ rotaAtual, nomeUsuario, onSair, contagemAlertas, modulos }) {
   `;
 }
 
+// Só o e-mail fica guardado aqui. A senha quem guarda é o cofre do próprio navegador.
+const CHAVE_EMAIL = "sd_gestao_email";
+function emailSalvo() { try { return localStorage.getItem(CHAVE_EMAIL) || ""; } catch (e) { return ""; } }
+async function salvarAcesso(email, senha, salvar) {
+  try {
+    if (!salvar) { localStorage.removeItem(CHAVE_EMAIL); return; }
+    localStorage.setItem(CHAVE_EMAIL, email);
+    if (window.PasswordCredential) await navigator.credentials.store(new PasswordCredential({ id: email, password: senha, name: "Gestão Serra Dourada" }));
+  } catch (e) { /* navegador sem suporte: ele mesmo oferece salvar pelo formulário */ }
+}
+
 function App() {
   const [sessao, setSessao] = useState(undefined);
   const [funcionario, setFuncionario] = useState(null);
   const [checandoAcesso, setChecandoAcesso] = useState(false);
   const [rota, setRota] = useState(lerRota());
   const [modulo, setModulo] = useState(null);
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
+  const [verSenha, setVerSenha] = useState(false);
   const [erroLogin, setErroLogin] = useState("");
   const [entrando, setEntrando] = useState(false);
   const [contagemAlertas, setContagemAlertas] = useState(0);
@@ -106,11 +116,15 @@ function App() {
 
   async function entrar(ev) {
     ev.preventDefault();
+    // lê direto dos campos: o preenchimento automático do navegador nem sempre avisa a página
+    const campos = ev.currentTarget.elements;
+    const email = campos.email.value.trim(), senha = campos.senha.value, salvar = campos.salvar.checked;
     setErroLogin("");
     setEntrando(true);
     try {
-      const r = await sb.auth.signInWithPassword({ email: email.trim(), password: senha });
+      const r = await sb.auth.signInWithPassword({ email, password: senha });
       if (r.error) setErroLogin("Não foi possível entrar: verifique e-mail e senha.");
+      else salvarAcesso(email, senha, salvar);
     } catch (e) {
       setErroLogin("Erro de conexão. Tente novamente.");
     } finally {
@@ -119,7 +133,7 @@ function App() {
   }
 
   async function sair() {
-    await sb.auth.signOut();
+    await sb.auth.signOut({ scope: "local" }); // sai só deste aparelho, sem derrubar os outros
   }
 
   if (sessao === undefined) return html`<div class="tela-centro"><p>Carregando…</p></div>`;
@@ -131,10 +145,12 @@ function App() {
           <img class="logo-painel" src="../img/logo-serra.png" width="367" height="276" alt="Serra Dourada" />
           <h2>Gestão</h2>
           <p class="desc">Acesso da equipe.</p>
-          <label>E-mail</label>
-          <input type="email" value=${email} onInput=${(e) => setEmail(e.target.value)} autocomplete="username" />
-          <label>Senha</label>
-          <input type="password" value=${senha} onInput=${(e) => setSenha(e.target.value)} autocomplete="current-password" />
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" defaultValue=${emailSalvo()} autocomplete="username" required />
+          <label for="senha">Senha</label>
+          <input type=${verSenha ? "text" : "password"} id="senha" name="senha" autocomplete="current-password" required />
+          <label class="opcao-login"><input type="checkbox" checked=${verSenha} onChange=${(e) => setVerSenha(e.target.checked)} /> Mostrar senha</label>
+          <label class="opcao-login"><input type="checkbox" name="salvar" defaultChecked /> Salvar meu acesso neste aparelho</label>
           <button class="botao" type="submit" disabled=${entrando}>${entrando ? "Entrando…" : "Entrar"}</button>
           ${erroLogin && html`<div class="msg-erro">${erroLogin}</div>`}
         </form>

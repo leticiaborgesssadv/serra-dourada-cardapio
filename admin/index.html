@@ -410,7 +410,7 @@
     } catch (e) { setMsg(msg, "Erro de conexão. Tente novamente.", "erro"); }
     finally { btn.disabled = false; spin.classList.add("escondido"); }
   }
-  document.getElementById("sair").addEventListener("click", async function () { await sb.auth.signOut(); location.reload(); });
+  document.getElementById("sair").addEventListener("click", async function () { await sb.auth.signOut({ scope: "local" }); location.reload(); });
 
   // ---------- ESQUECI MINHA SENHA / RECUPERAÇÃO ----------
   var telaRecuperar = document.getElementById("tela-recuperar");
