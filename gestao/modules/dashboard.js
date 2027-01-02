@@ -13,6 +13,39 @@ function formatarMesLabel(mesISO) {
   return `${NOMES_MES[Number(mes) - 1]}/${ano.slice(2)}`;
 }
 
+// Vendas da casa: tabela faturamento_dia, enviada pelo Colibri todo dia às 11h30 (até ontem, sem a taxa de serviço).
+const dois = (n) => String(n).padStart(2, "0");
+const isoDe = (d) => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+const totalDia = (v) => Number(v.almoco) + Number(v.noite);
+const somar = (lista) => lista.reduce((acc, v) => acc + totalDia(v), 0);
+const somarContas = (lista) => lista.reduce((acc, v) => acc + Number(v.contas || 0), 0);
+const ticketDe = (lista) => { const comContas = lista.filter((v) => Number(v.contas) > 0); return comContas.length ? somar(comContas) / somarContas(comContas) : 0; };
+const mesAnterior = (mes) => { const [a, m] = mes.split("-").map(Number); return isoDe(new Date(a, m - 2, 1)).slice(0, 7); };
+const diaBr = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+async function buscarVendas(desde) {
+  let q = sb.from("faturamento_dia").select("dia,almoco,noite,contas").order("dia");
+  if (desde) q = q.gte("dia", desde);
+  const r = await q;
+  if (r.error) throw r.error;
+  return r.data || [];
+}
+async function buscarGarcons(mes) {
+  const [v, f] = await Promise.all([
+    sb.from("venda_garcom_dia").select("funcionario_id,dia,venda").gte("dia", mes + "-01").lte("dia", mes + "-" + dois(new Date(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0).getDate())),
+    sb.from("funcionario").select("id,nome"),
+  ]);
+  if (v.error || f.error) throw v.error || f.error;
+  const nomes = Object.fromEntries(f.data.map((x) => [x.id, x.nome.split(" ")[0]])), por = {};
+  v.data.forEach((x) => { const g = (por[x.funcionario_id] = por[x.funcionario_id] || { nome: nomes[x.funcionario_id] || "?", venda: 0, dias: 0 }); g.venda += Number(x.venda); g.dias += 1; });
+  return Object.values(por).sort((a, b) => b.venda - a.venda);
+}
+// Mês atual; nos primeiros dias, antes de chegar a primeira venda, o último mês que tem vendas.
+function mesComVenda(vendas) {
+  const atual = isoDe(new Date()).slice(0, 7);
+  return vendas.some((v) => v.dia.startsWith(atual)) || !vendas.length ? atual : vendas[vendas.length - 1].dia.slice(0, 7);
+}
+const nomeMes = (mes) => new Date(mes + "-01T12:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
 function GraficoFaturamentoMensal() {
   const canvasRef = useRef(null);
   const chartRef = useRef(null);
@@ -20,10 +53,13 @@ function GraficoFaturamentoMensal() {
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    sb.from("faturamento_mensal").select("mes, receita_bruta").order("mes").then((r) => {
-      setDados(r.data || []);
-      setCarregando(false);
-    });
+    buscarVendas().then((vendas) => {
+      const por = {};
+      // o primeiro mês só entra se estiver completo, para o gráfico não parecer uma queda
+      const parcial = vendas.length && Number(vendas[0].dia.slice(8)) > 5 ? vendas[0].dia.slice(0, 7) : "";
+      vendas.forEach((v) => { const m = v.dia.slice(0, 7); por[m] = (por[m] || 0) + totalDia(v); });
+      setDados(Object.keys(por).filter((m) => m !== parcial).sort().map((mes) => ({ mes, receita_bruta: por[mes] })));
+    }).catch(() => {}).finally(() => setCarregando(false));
   }, []);
 
   useEffect(() => {
@@ -51,7 +87,7 @@ function GraficoFaturamentoMensal() {
           tooltip: { callbacks: { label: (ctx) => formatarMoeda(ctx.parsed.y) } },
         },
         scales: {
-          y: { ticks: { color: "#cdbb99", callback: (v) => formatarMoeda(v) }, grid: { color: "#4a3520" } },
+          y: { beginAtZero: true, ticks: { color: "#cdbb99", callback: (v) => formatarMoeda(v) }, grid: { color: "#4a3520" } },
           x: { ticks: { color: "#cdbb99" }, grid: { display: false } },
         },
       },
@@ -61,30 +97,19 @@ function GraficoFaturamentoMensal() {
 
   return html`
     <div class="card">
-      <h3 style="margin-bottom: 14px;">Faturamento nos últimos meses</h3>
+      <h3 style="margin-bottom: 14px;">Vendas por mês</h3>
       ${carregando
         ? html`<p class="vazio">Carregando…</p>`
         : !dados.length
-          ? html`<p class="vazio">Sem histórico de faturamento mensal ainda.</p>`
+          ? html`<p class="vazio">Ainda não há vendas do Colibri no painel.</p>`
           : html`<div style="height: 260px;"><canvas ref=${canvasRef}></canvas></div>`}
     </div>
   `;
 }
 
-function inicioDoDiaISO() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
-}
-
 function inicioDoMesISO() {
   const d = new Date();
   return new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
-}
-
-function inicioMesPassadoISO() {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth() - 1, 1).toISOString();
 }
 
 function Variacao({ atual, anterior }) {
@@ -100,89 +125,56 @@ function Secao({ titulo, children }) {
 
 const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
-function PainelGarconsHorarios() {
-  const [carregando, setCarregando] = useState(true);
-  const [vendas, setVendas] = useState([]);
+function PainelGarcons() {
+  const [dados, setDados] = useState(null);
+  const [erro, setErro] = useState(false);
 
   useEffect(() => {
-    sb.from("venda").select("garcom_nome, data_hora, valor_liquido, cancelado").then((r) => {
-      setVendas((r.data || []).filter((v) => !v.cancelado));
-      setCarregando(false);
-    });
+    (async () => {
+      const vendas = await buscarVendas(), mes = mesComVenda(vendas);
+      setDados({ vendas, mes, garcons: await buscarGarcons(mes) });
+    })().catch(() => setErro(true));
   }, []);
 
-  if (carregando) return html`<p class="vazio">Carregando…</p>`;
+  if (erro) return html`<p class="vazio">Não foi possível carregar as vendas. Tente de novo.</p>`;
+  if (!dados) return html`<p class="vazio">Carregando…</p>`;
 
-  if (!vendas.length) {
-    return html`
-      <div class="card">
-        <h3>Garçons e horários</h3>
-        <p class="desc-form">
-          Esta análise usa o nome do garçom e o horário de cada venda (vindos do Colibri) para mostrar quem mais
-          vende e quais dias/horários têm mais movimento — útil para montar a escala.
-        </p>
-        <p class="vazio">Ainda não há vendas importadas do Colibri para gerar esta análise.</p>
-      </div>
-    `;
-  }
-
-  const porGarcom = {};
-  vendas.forEach((v) => {
-    const nome = (v.garcom_nome || "").trim() || "Não informado";
-    if (!porGarcom[nome]) porGarcom[nome] = { faturamento: 0, qtd: 0 };
-    porGarcom[nome].faturamento += Number(v.valor_liquido);
-    porGarcom[nome].qtd += 1;
-  });
-  const ranking = Object.entries(porGarcom)
-    .map(([nome, r]) => ({ nome, ...r, ticketMedio: r.qtd ? r.faturamento / r.qtd : 0 }))
-    .sort((a, b) => b.faturamento - a.faturamento);
-
-  const porHora = Array.from({ length: 24 }, () => 0);
-  const porDiaSemana = Array.from({ length: 7 }, () => 0);
-  vendas.forEach((v) => {
-    const d = new Date(v.data_hora);
-    porHora[d.getHours()] += Number(v.valor_liquido);
-    porDiaSemana[d.getDay()] += Number(v.valor_liquido);
-  });
-  const maxHora = Math.max(1, ...porHora);
-  const maxDia = Math.max(1, ...porDiaSemana);
+  const recentes = dados.vendas.slice(-78); // cerca de 3 meses de casa aberta
+  const medias = DIAS_SEMANA.map((nome, i) => {
+    const dias = recentes.filter((v) => new Date(v.dia + "T12:00:00").getDay() === i);
+    return { nome, qtd: dias.length, media: dias.length ? somar(dias) / dias.length : 0 };
+  }).filter((d) => d.qtd);
+  const maxDia = Math.max(1, ...medias.map((d) => d.media));
 
   return html`
     <div class="colunas-financeiro">
       <div>
-        <h3 class="titulo-lista">Ranking de garçons</h3>
+        <h3 class="titulo-lista">Vendas por garçom, ${nomeMes(dados.mes)}</h3>
         <div class="lista-contas">
-          ${ranking.map((r, idx) => html`
-            <div class="item-conta" key=${r.nome}>
+          ${dados.garcons.map((g, idx) => html`
+            <div class="item-conta" key=${g.nome}>
               <div class="item-conta-topo">
-                <span class="item-conta-desc">${idx + 1}º — ${r.nome}</span>
-                <span class="item-conta-valor">${formatarMoeda(r.faturamento)}</span>
+                <span class="item-conta-desc">${idx + 1}º: ${g.nome}</span>
+                <span class="item-conta-valor">${formatarMoeda(g.venda)}</span>
               </div>
-              <div class="item-conta-meta">${r.qtd} venda(s) · ticket médio ${formatarMoeda(r.ticketMedio)}</div>
+              <div class="item-conta-meta">${g.dias} dia(s) · média de ${formatarMoeda(g.venda / g.dias)} por dia</div>
             </div>
           `)}
+          ${!dados.garcons.length && html`<p class="vazio">Ainda não há vendas por garçom neste mês.</p>`}
         </div>
+        <p class="desc-form">Taxa, produtos e premiação estão em <a href="#/metas" style="color:var(--dourado-claro)">Metas do mês</a>.</p>
       </div>
       <div>
-        <h3 class="titulo-lista">Faturamento por dia da semana</h3>
-        <div class="card" style="margin-bottom: 16px;">
-          ${DIAS_SEMANA.map((dia, i) => html`
-            <div class="barra-linha" key=${dia}>
-              <span class="rotulo">${dia}</span>
-              <div class="barra"><div class="barra-preenchida" style="width: ${(porDiaSemana[i] / maxDia) * 100}%"></div></div>
-              <span class="valor">${formatarMoeda(porDiaSemana[i])}</span>
-            </div>
-          `)}
-        </div>
-        <h3 class="titulo-lista">Faturamento por horário</h3>
+        <h3 class="titulo-lista">Média de venda por dia da semana</h3>
         <div class="card">
-          ${porHora.map((valor, hora) => valor > 0 && html`
-            <div class="barra-linha" key=${hora}>
-              <span class="rotulo">${String(hora).padStart(2, "0")}h</span>
-              <div class="barra"><div class="barra-preenchida" style="width: ${(valor / maxHora) * 100}%"></div></div>
-              <span class="valor">${formatarMoeda(valor)}</span>
+          ${medias.map((d) => html`
+            <div class="barra-linha" key=${d.nome}>
+              <span class="rotulo">${d.nome}</span>
+              <div class="barra"><div class="barra-preenchida" style="width: ${(d.media / maxDia) * 100}%"></div></div>
+              <span class="valor">${formatarMoeda(d.media)}</span>
             </div>
           `)}
+          <p class="desc-form" style="margin:10px 0 0">Almoço e noite juntos, nos últimos ${recentes.length} dias em que a casa abriu.</p>
         </div>
       </div>
     </div>
@@ -195,39 +187,27 @@ function VisaoGeral() {
 
   useEffect(() => {
     async function carregar() {
-      const [vendasHojeRes, vendasMesRes, vendasMesPassadoRes, comprasRes, comprasMesPassadoRes, contasPagarRes, insumosRes] = await Promise.all([
-        sb.from("venda").select("valor_liquido, cancelado, forma_pagamento").gte("data_hora", inicioDoDiaISO()),
-        sb.from("venda").select("valor_liquido, cancelado").gte("data_hora", inicioDoMesISO()),
-        sb.from("venda").select("valor_liquido, cancelado").gte("data_hora", inicioMesPassadoISO()).lt("data_hora", inicioDoMesISO()),
+      const hojeIso = isoDe(new Date()), mesAtual = hojeIso.slice(0, 7), mesPassado = mesAnterior(mesAtual);
+      const inicioPassado = new Date(mesPassado + "-01T00:00:00").toISOString();
+      const [vendas, comprasRes, comprasMesPassadoRes, contasPagarRes, insumosRes] = await Promise.all([
+        buscarVendas(mesPassado + "-01"),
         sb.from("compra").select("quantidade, custo_unitario").gte("created_at", inicioDoMesISO()),
-        sb.from("compra").select("quantidade, custo_unitario").gte("created_at", inicioMesPassadoISO()).lt("created_at", inicioDoMesISO()),
+        sb.from("compra").select("quantidade, custo_unitario").gte("created_at", inicioPassado).lt("created_at", inicioDoMesISO()),
         sb.from("conta_pagar").select("valor, status, vencimento, pago_em"),
         sb.from("insumo").select("nome, estoque_atual, ponto_reposicao"),
       ]);
 
-      const vendasHoje = (vendasHojeRes.data || []).filter((v) => !v.cancelado);
-      const canceladasHoje = (vendasHojeRes.data || []).filter((v) => v.cancelado);
-      const faturamentoHoje = vendasHoje.reduce((acc, v) => acc + Number(v.valor_liquido), 0);
-      const ticketMedioHoje = vendasHoje.length ? faturamentoHoje / vendasHoje.length : 0;
-
-      const porFormaPagamento = {};
-      vendasHoje.forEach((v) => {
-        const chave = v.forma_pagamento || "não informado";
-        porFormaPagamento[chave] = (porFormaPagamento[chave] || 0) + Number(v.valor_liquido);
-      });
-
-      const vendasMes = (vendasMesRes.data || []).filter((v) => !v.cancelado);
-      const faturamentoMes = vendasMes.reduce((acc, v) => acc + Number(v.valor_liquido), 0);
-
-      const vendasMesPassado = (vendasMesPassadoRes.data || []).filter((v) => !v.cancelado);
-      const faturamentoMesPassado = vendasMesPassado.reduce((acc, v) => acc + Number(v.valor_liquido), 0);
+      const ultimo = vendas[vendas.length - 1] || null;
+      const doMes = vendas.filter((v) => v.dia.startsWith(mesAtual)), doMesPassado = vendas.filter((v) => v.dia.startsWith(mesPassado));
+      const faturamentoMes = somar(doMes);
+      const ateDia = doMes.length ? doMes[doMes.length - 1].dia.slice(8) : "";
+      const mesmoPeriodo = somar(doMesPassado.filter((v) => v.dia.slice(8) <= ateDia));
 
       const comprasMes = (comprasRes.data || []).reduce((acc, c) => acc + Number(c.quantidade) * Number(c.custo_unitario), 0);
       const comprasMesPassado = (comprasMesPassadoRes.data || []).reduce((acc, c) => acc + Number(c.quantidade) * Number(c.custo_unitario), 0);
 
       const contas = contasPagarRes.data || [];
-      const hoje = new Date().toISOString().slice(0, 10);
-      const inicioMes = inicioDoMesISO().slice(0, 10);
+      const inicioMes = mesAtual + "-01";
       const despesasPagasMes = contas
         .filter((c) => c.status === "pago" && c.pago_em && c.pago_em >= inicioMes)
         .reduce((acc, c) => acc + Number(c.valor), 0);
@@ -240,52 +220,42 @@ function VisaoGeral() {
       const insumosBaixos = (insumosRes.data || []).filter((i) => Number(i.estoque_atual) <= Number(i.ponto_reposicao));
 
       setDados({
-        faturamentoHoje, ticketMedioHoje, pedidosHoje: vendasHoje.length,
-        canceladasHoje: canceladasHoje.length, valorCanceladoHoje: canceladasHoje.reduce((acc, v) => acc + Number(v.valor_liquido), 0),
-        porFormaPagamento,
-        faturamentoMes, faturamentoMesPassado, comprasMes, comprasMesPassado, despesasPagasMes, resultadoEstimadoMes,
+        ultimo, faturamentoMes, ateDia, mesmoPeriodo, faturamentoMesPassado: somar(doMesPassado), mesPassado,
+        comprasMes, comprasMesPassado, despesasPagasMes, resultadoEstimadoMes,
         vencidas, vencendo7,
         insumosBaixos,
       });
       setCarregando(false);
     }
-    carregar();
+    carregar().catch(() => { setDados(null); setCarregando(false); });
   }, []);
 
   if (carregando) return html`<p class="vazio">Carregando dashboard…</p>`;
+  if (!dados) return html`<p class="vazio">Não foi possível carregar o Dashboard. Tente de novo.</p>`;
   const d = dados;
-  const maxFormaPagamento = Math.max(1, ...Object.values(d.porFormaPagamento));
 
   return html`
     <div>
-      <${Secao} titulo="Hoje">
-        <div class="stat-grid">
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.faturamentoHoje)}</div><div class="stat-lbl">Faturamento</div></div>
-          <div class="stat-box"><div class="stat-num">${d.pedidosHoje}</div><div class="stat-lbl">Vendas</div></div>
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.ticketMedioHoje)}</div><div class="stat-lbl">Ticket médio</div></div>
-          <div class="stat-box ${d.canceladasHoje ? "stat-alerta" : ""}"><div class="stat-num">${d.canceladasHoje}</div><div class="stat-lbl">Cancelamentos${d.canceladasHoje ? ` (${formatarMoeda(d.valorCanceladoHoje)})` : ""}</div></div>
-        </div>
-        ${Object.keys(d.porFormaPagamento).length > 0 && html`
-          <div style="margin-top: 4px;">
-            ${Object.entries(d.porFormaPagamento).sort((a, b) => b[1] - a[1]).map(([forma, valor]) => html`
-              <div class="barra-linha" key=${forma}>
-                <span class="rotulo">${forma}</span>
-                <div class="barra"><div class="barra-preenchida" style="width: ${(valor / maxFormaPagamento) * 100}%"></div></div>
-                <span class="valor">${formatarMoeda(valor)}</span>
-              </div>
-            `)}
-          </div>
-        `}
+      <${Secao} titulo=${d.ultimo ? `Último dia com venda: ${diaBr(d.ultimo.dia)}` : "Último dia com venda"}>
+        ${!d.ultimo
+          ? html`<p class="vazio">Ainda não há vendas do Colibri no painel.</p>`
+          : html`<div class="stat-grid">
+              <div class="stat-box"><div class="stat-num">${formatarMoeda(totalDia(d.ultimo))}</div><div class="stat-lbl">Vendido</div></div>
+              <div class="stat-box"><div class="stat-num">${formatarMoeda(d.ultimo.almoco)}</div><div class="stat-lbl">Almoço</div></div>
+              <div class="stat-box"><div class="stat-num">${formatarMoeda(d.ultimo.noite)}</div><div class="stat-lbl">Noite</div></div>
+              <div class="stat-box"><div class="stat-num">${d.ultimo.contas || "—"}</div><div class="stat-lbl">Contas${d.ultimo.contas ? `, média de ${formatarMoeda(ticketDe([d.ultimo]))}` : ""}</div></div>
+            </div>`}
+        <p class="desc-form">As vendas de cada dia chegam do Colibri no dia seguinte, às 11h30, sem a taxa de serviço.</p>
       </${Secao}>
 
       <${Secao} titulo="Este mês">
         <div class="stat-grid">
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.faturamentoMes)}<${Variacao} atual=${d.faturamentoMes} anterior=${d.faturamentoMesPassado} /></div><div class="stat-lbl">Faturamento vs mês passado</div></div>
+          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.faturamentoMes)}<${Variacao} atual=${d.faturamentoMes} anterior=${d.mesmoPeriodo} /></div><div class="stat-lbl">${d.ateDia ? `Vendas até o dia ${d.ateDia}, comparado ao mesmo período do mês passado` : "Ainda sem vendas neste mês"}</div></div>
           <div class="stat-box"><div class="stat-num">${formatarMoeda(d.comprasMes)}<${Variacao} atual=${d.comprasMes} anterior=${d.comprasMesPassado} /></div><div class="stat-lbl">Compras vs mês passado</div></div>
           <div class="stat-box"><div class="stat-num">${formatarMoeda(d.despesasPagasMes)}</div><div class="stat-lbl">Despesas pagas</div></div>
           <div class="stat-box ${d.resultadoEstimadoMes < 0 ? "stat-erro" : "stat-ok"}"><div class="stat-num">${formatarMoeda(d.resultadoEstimadoMes)}</div><div class="stat-lbl">Resultado estimado</div></div>
         </div>
-        <p class="desc-form">Resultado estimado = faturamento − despesas pagas − compras do mês. Não inclui folha, impostos e outras despesas ainda não lançadas como conta a pagar.</p>
+        <p class="desc-form">Mês passado inteiro: ${formatarMoeda(d.faturamentoMesPassado)}. Resultado estimado = vendas − despesas pagas − compras do mês. Não inclui folha, impostos e outras despesas ainda não lançadas como conta a pagar.</p>
       </${Secao}>
 
       <${GraficoFaturamentoMensal} />
@@ -298,14 +268,6 @@ function VisaoGeral() {
       </${Secao}>
     </div>
   `;
-}
-
-function inicioDaSemanaISO() {
-  const d = new Date();
-  const diaSemana = d.getDay();
-  d.setDate(d.getDate() - diaSemana);
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
 }
 
 function PainelAlertas() {
@@ -345,31 +307,28 @@ function PainelAlertas() {
 }
 
 async function gerarRelatorio(periodo) {
-  const agora = new Date();
-  let inicio;
-  let rotuloPeriodo;
-  if (periodo === "hoje") { inicio = inicioDoDiaISO(); rotuloPeriodo = "hoje"; }
-  else if (periodo === "semana") { inicio = inicioDaSemanaISO(); rotuloPeriodo = "esta semana"; }
-  else { inicio = inicioDoMesISO(); rotuloPeriodo = "este mês"; }
+  const hoje = new Date(), hojeIso = isoDe(hoje);
+  const todas = await buscarVendas(mesAnterior(hojeIso.slice(0, 7)) + "-01");
+  let inicio, rotuloPeriodo;
+  if (periodo === "ultimo") { inicio = todas.length ? todas[todas.length - 1].dia : hojeIso; rotuloPeriodo = `dia ${diaBr(inicio)}`; }
+  else if (periodo === "semana") { inicio = isoDe(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - hoje.getDay())); rotuloPeriodo = "esta semana"; }
+  else if (periodo === "passado") { inicio = mesAnterior(hojeIso.slice(0, 7)) + "-01"; rotuloPeriodo = nomeMes(inicio.slice(0, 7)); }
+  else { inicio = hojeIso.slice(0, 7) + "-01"; rotuloPeriodo = "este mês"; }
+  const fim = periodo === "ultimo" ? inicio : periodo === "passado" ? isoDe(new Date(hoje.getFullYear(), hoje.getMonth(), 0)) : hojeIso;
 
-  const [vendasRes, contasRes, alertas] = await Promise.all([
-    sb.from("venda").select("valor_liquido, cancelado").gte("data_hora", inicio),
-    sb.from("conta_pagar").select("valor, status, pago_em").gte("emissao", inicio.slice(0, 10)),
+  const [contasRes, alertas] = await Promise.all([
+    sb.from("conta_pagar").select("valor").eq("status", "pago").gte("pago_em", inicio).lte("pago_em", fim),
     coletarAlertas(),
   ]);
-
-  const vendas = (vendasRes.data || []).filter((v) => !v.cancelado);
-  const faturamento = vendas.reduce((acc, v) => acc + Number(v.valor_liquido), 0);
-  const ticketMedio = vendas.length ? faturamento / vendas.length : 0;
-  const despesasPagas = (contasRes.data || []).filter((c) => c.status === "pago").reduce((acc, c) => acc + Number(c.valor), 0);
+  const vendas = todas.filter((v) => v.dia >= inicio && v.dia <= fim);
+  const despesasPagas = (contasRes.data || []).reduce((acc, c) => acc + Number(c.valor), 0);
   const vencidos = alertas.filter((a) => a.dias < 0);
 
   const linhas = [
     `Relatório — Serra Dourada (${rotuloPeriodo})`,
     ``,
-    `Faturamento: ${formatarMoeda(faturamento)}`,
-    `Vendas: ${vendas.length}`,
-    `Ticket médio: ${formatarMoeda(ticketMedio)}`,
+    vendas.length ? `Vendas: ${formatarMoeda(somar(vendas))}` : `Ainda não há vendas no período.`,
+    ...(vendas.length ? [`Almoço: ${formatarMoeda(vendas.reduce((a, v) => a + Number(v.almoco), 0))}`, `Noite: ${formatarMoeda(vendas.reduce((a, v) => a + Number(v.noite), 0))}`, `Contas: ${somarContas(vendas)}`, `Média por conta: ${formatarMoeda(ticketDe(vendas))}`] : []),
     `Despesas pagas no período: ${formatarMoeda(despesasPagas)}`,
     ``,
     vencidos.length ? `Atenção: ${vencidos.length} item(ns) vencido(s) — veja a aba Alertas.` : `Sem pendências vencidas no momento.`,
@@ -378,7 +337,7 @@ async function gerarRelatorio(periodo) {
 }
 
 function PainelRelatorios() {
-  const [periodo, setPeriodo] = useState("hoje");
+  const [periodo, setPeriodo] = useState("ultimo");
   const [texto, setTexto] = useState("");
   const [gerando, setGerando] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -386,7 +345,7 @@ function PainelRelatorios() {
   async function gerar() {
     setGerando(true);
     setCopiado(false);
-    const r = await gerarRelatorio(periodo);
+    const r = await gerarRelatorio(periodo).catch(() => "Não foi possível gerar o relatório. Tente de novo.");
     setTexto(r);
     setGerando(false);
   }
@@ -417,9 +376,10 @@ function PainelRelatorios() {
     <div class="card">
       <h3>Relatório automático</h3>
       <div class="sub-tabs" style="margin-top: 4px;">
-        <button class=${"sub-tab" + (periodo === "hoje" ? " ativo" : "")} onClick=${() => setPeriodo("hoje")}>Hoje</button>
+        <button class=${"sub-tab" + (periodo === "ultimo" ? " ativo" : "")} onClick=${() => setPeriodo("ultimo")}>Último dia</button>
         <button class=${"sub-tab" + (periodo === "semana" ? " ativo" : "")} onClick=${() => setPeriodo("semana")}>Esta semana</button>
         <button class=${"sub-tab" + (periodo === "mes" ? " ativo" : "")} onClick=${() => setPeriodo("mes")}>Este mês</button>
+        <button class=${"sub-tab" + (periodo === "passado" ? " ativo" : "")} onClick=${() => setPeriodo("passado")}>Mês passado</button>
       </div>
       ${gerando
         ? html`<p class="vazio">Gerando…</p>`
@@ -438,26 +398,21 @@ function normalizarTexto(s) {
   return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 }
 
-async function responderFaturamentoHoje() {
-  const r = await sb.from("venda").select("valor_liquido, cancelado").gte("data_hora", inicioDoDiaISO());
-  const vendas = (r.data || []).filter((v) => !v.cancelado);
-  const total = vendas.reduce((acc, v) => acc + Number(v.valor_liquido), 0);
-  return `O faturamento de hoje é ${formatarMoeda(total)}, em ${vendas.length} venda(s).`;
+async function responderUltimoDia() {
+  const v = (await buscarVendas()).pop();
+  if (!v) return "Ainda não há vendas do Colibri no painel.";
+  return `As vendas de hoje chegam amanhã às 11h30. O último dia que tenho é ${diaBr(v.dia)}: ${formatarMoeda(totalDia(v))}${v.contas ? `, em ${v.contas} conta(s)` : ""}.`;
 }
 
 async function responderFaturamentoMes() {
-  const r = await sb.from("venda").select("valor_liquido, cancelado").gte("data_hora", inicioDoMesISO());
-  const vendas = (r.data || []).filter((v) => !v.cancelado);
-  const total = vendas.reduce((acc, v) => acc + Number(v.valor_liquido), 0);
-  return `O faturamento deste mês é ${formatarMoeda(total)}, em ${vendas.length} venda(s).`;
+  const vendas = await buscarVendas(), mes = mesComVenda(vendas), doMes = vendas.filter((v) => v.dia.startsWith(mes));
+  if (!doMes.length) return "Ainda não há vendas do Colibri no painel.";
+  return `Em ${nomeMes(mes)}, a casa vendeu ${formatarMoeda(somar(doMes))} até o dia ${diaBr(doMes[doMes.length - 1].dia)}.`;
 }
 
 async function responderTicketMedio() {
-  const r = await sb.from("venda").select("valor_liquido, cancelado").gte("data_hora", inicioDoDiaISO());
-  const vendas = (r.data || []).filter((v) => !v.cancelado);
-  if (!vendas.length) return "Ainda não há vendas hoje para calcular o ticket médio.";
-  const total = vendas.reduce((acc, v) => acc + Number(v.valor_liquido), 0);
-  return `O ticket médio de hoje é ${formatarMoeda(total / vendas.length)}.`;
+  const vendas = await buscarVendas(), mes = mesComVenda(vendas), media = ticketDe(vendas.filter((v) => v.dia.startsWith(mes)));
+  return media ? `Em ${nomeMes(mes)}, a média por conta é ${formatarMoeda(media)}.` : "Ainda não há vendas para calcular o ticket médio.";
 }
 
 async function responderContas() {
@@ -480,22 +435,19 @@ async function responderEstoque() {
 }
 
 async function responderGarcom() {
-  const r = await sb.from("venda").select("garcom_nome, valor_liquido, cancelado").gte("data_hora", inicioDoMesISO());
-  const vendas = (r.data || []).filter((v) => !v.cancelado && v.garcom_nome);
-  if (!vendas.length) return "Ainda não há vendas com garçom identificado este mês.";
-  const porGarcom = {};
-  vendas.forEach((v) => { porGarcom[v.garcom_nome] = (porGarcom[v.garcom_nome] || 0) + Number(v.valor_liquido); });
-  const [nome, valor] = Object.entries(porGarcom).sort((a, b) => b[1] - a[1])[0];
-  return `O garçom com mais faturamento este mês é ${nome}, com ${formatarMoeda(valor)}.`;
+  const mes = mesComVenda(await buscarVendas()), g = await buscarGarcons(mes);
+  if (!g.length) return "Ainda não há vendas por garçom neste mês.";
+  return `Em ${nomeMes(mes)}: ${g.map((x) => `${x.nome} ${formatarMoeda(x.venda)}`).join(", ")}.`;
 }
 
 async function responderProdutoMaisVendido() {
-  const r = await sb.from("venda_item").select("produto_nome, quantidade");
-  if (!(r.data || []).length) return "Ainda não há vendas por item importadas do Colibri.";
-  const porProduto = {};
-  r.data.forEach((it) => { porProduto[it.produto_nome] = (porProduto[it.produto_nome] || 0) + Number(it.quantidade); });
-  const [nome, qtd] = Object.entries(porProduto).sort((a, b) => b[1] - a[1])[0];
-  return `O produto mais vendido (total) é ${nome}, com ${qtd} unidade(s).`;
+  const mes = mesComVenda(await buscarVendas());
+  const r = await sb.from("venda_produto_garcom").select("produto,qtd,valor").eq("mes", mes + "-01");
+  if (r.error || !r.data.length) return "Ainda não há vendas por produto neste mês.";
+  const por = {};
+  r.data.forEach((it) => { const p = (por[it.produto] = por[it.produto] || { qtd: 0, valor: 0 }); p.qtd += Number(it.qtd); p.valor += Number(it.valor); });
+  const top = Object.entries(por).sort((a, b) => b[1].valor - a[1].valor).slice(0, 3);
+  return `Os que mais venderam com os garçons em ${nomeMes(mes)}: ${top.map(([n, p]) => `${n} (${formatarMoeda(p.valor)})`).join(", ")}.`;
 }
 
 async function responderFerias() {
@@ -513,13 +465,13 @@ async function responderFerias() {
 }
 
 const INTENCOES = [
-  { chaves: ["faturamento hoje", "vendemos hoje", "vendeu hoje"], responder: responderFaturamentoHoje },
+  { chaves: ["produto mais vendido", "prato mais vendido", "mais vendido"], responder: responderProdutoMaisVendido },
+  { chaves: ["faturamento hoje", "vendemos hoje", "vendeu hoje", "ontem", "ultimo dia"], responder: responderUltimoDia },
   { chaves: ["faturamento", "vendemos", "vendas do mes", "vendas no mes"], responder: responderFaturamentoMes },
   { chaves: ["ticket medio"], responder: responderTicketMedio },
   { chaves: ["conta", "pagar", "vencendo", "vencimento"], responder: responderContas },
   { chaves: ["estoque", "insumo", "acabando", "reposicao"], responder: responderEstoque },
   { chaves: ["garcom", "garcons", "quem vende", "melhor vendedor"], responder: responderGarcom },
-  { chaves: ["produto mais vendido", "prato mais vendido", "mais vendido"], responder: responderProdutoMaisVendido },
   { chaves: ["ferias"], responder: responderFerias },
 ];
 
@@ -543,12 +495,12 @@ function PainelPergunte() {
     const p = pergunta.trim();
     setPergunta("");
     setPerguntando(true);
-    const resposta = await responderPergunta(p);
+    const resposta = await responderPergunta(p).catch(() => "Não consegui consultar agora. Tente de novo.");
     setHistorico((h) => [...h, { pergunta: p, resposta }]);
     setPerguntando(false);
   }
 
-  const SUGESTOES = ["Qual o faturamento hoje?", "Tem conta vencendo?", "Como está o estoque?", "Quem vende mais?", "Tem férias vencendo?"];
+  const SUGESTOES = ["Quanto vendemos no mês?", "Tem conta vencendo?", "Como está o estoque?", "Quem vende mais?", "Tem férias vencendo?"];
 
   return html`
     <div class="card">
@@ -581,13 +533,13 @@ export default function Dashboard() {
       <h2>Dashboard</h2>
       <div class="sub-tabs">
         <button class=${"sub-tab" + (aba === "visao-geral" ? " ativo" : "")} onClick=${() => setAba("visao-geral")}>Visão geral</button>
-        <button class=${"sub-tab" + (aba === "garcons" ? " ativo" : "")} onClick=${() => setAba("garcons")}>Garçons e horários</button>
+        <button class=${"sub-tab" + (aba === "garcons" ? " ativo" : "")} onClick=${() => setAba("garcons")}>Garçons e dias</button>
         <button class=${"sub-tab" + (aba === "alertas" ? " ativo" : "")} onClick=${() => setAba("alertas")}>Alertas</button>
         <button class=${"sub-tab" + (aba === "relatorios" ? " ativo" : "")} onClick=${() => setAba("relatorios")}>Relatórios</button>
         <button class=${"sub-tab" + (aba === "pergunte" ? " ativo" : "")} onClick=${() => setAba("pergunte")}>Pergunte ao Serra Dourada</button>
       </div>
       ${aba === "visao-geral" && html`<${VisaoGeral} />`}
-      ${aba === "garcons" && html`<${PainelGarconsHorarios} />`}
+      ${aba === "garcons" && html`<${PainelGarcons} />`}
       ${aba === "alertas" && html`<${PainelAlertas} />`}
       ${aba === "relatorios" && html`<${PainelRelatorios} />`}
       ${aba === "pergunte" && html`<${PainelPergunte} />`}

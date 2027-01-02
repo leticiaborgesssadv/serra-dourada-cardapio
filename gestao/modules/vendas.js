@@ -229,7 +229,7 @@ function ImportadorCSV({ onImportado }) {
   return html`
     <div class="card">
       <h3>Importar planilha do Colibri</h3>
-      <p class="desc-form">Exporte o relatório de vendas do Colibri Cloud em CSV, envie aqui, confira o mapeamento das colunas e a prévia antes de confirmar.</p>
+      <p class="desc-form">Os totais do dia, as vendas por garçom e os produtos já chegam sozinhos do Colibri, às 11h30. Use esta tela só se precisar trazer uma planilha: exporte o relatório em CSV, envie aqui, confira o mapeamento das colunas e a prévia antes de confirmar.</p>
       <input type="file" accept=".csv,text/csv" onChange=${aoSelecionarArquivo} />
       ${erro && html`<div class="msg-erro">${erro}</div>`}
       ${resultado && html`
@@ -384,7 +384,7 @@ function PainelSaudeIntegracao() {
     <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding: 12px 16px;">
       <div style="font-size: 0.86rem;">
         <strong>Última importação do Colibri:</strong> ${new Date(log.iniciado_em).toLocaleString("pt-BR")}
-        <span class="chip ${log.status === "concluido" ? "chip-ok" : log.status === "erro" ? "chip-erro" : "chip-alerta"}" style="margin-left: 6px;">${log.status}</span>
+        <span class="chip ${log.status === "concluido" ? "chip-ok" : log.status === "erro" ? "chip-erro" : "chip-alerta"}" style="margin-left: 6px;">${{ concluido: "Concluída", erro: "Com erro" }[log.status] || log.status}</span>
         ${log.registros_com_erro > 0 ? html`<span class="chip chip-alerta" style="margin-left: 6px;">${log.registros_com_erro} com erro</span>` : ""}
       </div>
       ${atrasada && html`<span class="chip chip-alerta">Sem importação há ${dias} dia(s)</span>`}

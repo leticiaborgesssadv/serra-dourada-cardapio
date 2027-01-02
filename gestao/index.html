@@ -95,7 +95,7 @@
   .stat-box.stat-alerta .stat-num { color: var(--alerta); }
   .stat-box.stat-ok .stat-num { color: var(--sucesso); }
 
-  .colunas-financeiro { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .colunas-financeiro { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 22px; }
   .titulo-lista { margin-top: 4px; }
   .lista-contas { display: flex; flex-direction: column; gap: 8px; }
   .item-conta { background: var(--fundo-input); border: 1px solid var(--borda); border-radius: 9px; padding: 10px 12px; }
@@ -112,7 +112,7 @@
   .chip-erro { background: rgba(229,72,77,0.16); color: var(--erro); }
 
   .alerta-banner { background: rgba(217,154,59,0.14); border: 1px solid var(--alerta); color: var(--alerta); border-radius: 9px; padding: 10px 14px; font-size: 0.82rem; margin-bottom: 16px; }
-  .sub-tabs { display: flex; gap: 8px; margin: 4px 0 18px; }
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
   .sub-tab { background: transparent; border: 1px solid var(--borda); color: var(--texto-suave); padding: 7px 14px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; }
   .sub-tab.ativo { background: var(--dourado); color: var(--marrom); font-weight: 700; border-color: transparent; }
   .item-clicavel { cursor: pointer; }
@@ -154,7 +154,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="./app.js?v=33"></script>
+<script type="module" src="./app.js?v=34"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
