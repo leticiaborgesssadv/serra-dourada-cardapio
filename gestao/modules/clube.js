@@ -3,8 +3,8 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, formatarDataHora, formatarMoeda, hojeISO } from "../lib/supabase.js";
-import { calcularMes, calcularBar } from "./metas.js?v=46";
-import { escalaDoDia } from "./equipe.js?v=46";
+import { calcularMes, calcularBar } from "./metas.js?v=47";
+import { escalaDoDia } from "./equipe.js?v=47";
 
 const html = htm.bind(h);
 
@@ -87,7 +87,7 @@ function PorDia({ titulo, dias, contagem }) {
     <div style="display:flex;align-items:flex-end;gap:4px;">
       ${dias.map((d) => {
         const n = contagem[d] || 0;
-        return html`<div key=${d} title=${`${d.slice(8)}/${d.slice(5, 7)}: ${n}`} style="flex:1;min-width:0;text-align:center;font-size:0.66rem;color:var(--texto-suave);font-variant-numeric:tabular-nums">
+        return html`<div key=${d} title=${`${d.slice(8)}/${d.slice(5, 7)}: ${n}`} style="flex:1;min-width:0;text-align:center;font-size:0.76rem;color:var(--texto-suave);font-variant-numeric:tabular-nums">
           <div style="color:var(--texto);margin-bottom:3px">${n || ""}</div>
           <div style=${`height:${n ? Math.max(3, Math.round((n / topo) * 90)) : 1}px;background:${n ? "var(--dourado)" : "var(--borda)"};border-radius:4px 4px 0 0`}></div>
           <div style="margin-top:4px">${d.slice(8)}</div>
@@ -124,7 +124,7 @@ function Resumo({ dados, abrir }) {
         <a class="botao-pequeno" style="display:inline-block;text-decoration:none;margin-top:8px" href="#/metas">${casa.valor || casa.bar ? "Ver detalhes" : "Definir a meta"}</a></div>
       <div class="card"><h3>Escala de hoje</h3>
         ${!casa.turnos.length && html`<p class="vazio">Ninguém escalado hoje.</p>`}
-        ${casa.turnos.map((t) => html`<div class="toggle-linha" style="font-size:0.84rem;padding:2px 0" key=${t.nome}><span>${t.nome}</span><span style="color:var(--texto-suave)">${t.hora}</span></div>`)}
+        ${casa.turnos.map((t) => html`<div class="toggle-linha" style="font-size:0.91rem;padding:2px 0" key=${t.nome}><span>${t.nome}</span><span style="color:var(--texto-suave)">${t.hora}</span></div>`)}
         <a class="botao-pequeno" style="display:inline-block;text-decoration:none;margin-top:8px" href="#/equipe">Ver escala e ponto</a></div>
     </div>`}
     <div class="stat-grid duas">
@@ -147,13 +147,13 @@ function Resumo({ dados, abrir }) {
       <div class="card">
         <h3>De onde vieram os cadastros</h3>
         ${!origens.length && html`<p class="vazio">Nenhum cadastro ainda.</p>`}
-        ${origens.map(([r, c, v]) => html`<div class="toggle-linha" style="font-size:0.84rem" key=${r}><span>${r}</span><span style="color:var(--texto-suave)">${plural(c, "cadastro", "cadastros")} · ${plural(v, "visita", "visitas")}</span></div>`)}
-        <p class="vazio" style="font-size:0.76rem;margin:10px 0 0">A página de cadastro foi aberta ${plural(visitasClube, "vez", "vezes")} em ${DIAS_RESUMO} dias.</p>
+        ${origens.map(([r, c, v]) => html`<div class="toggle-linha" style="font-size:0.91rem" key=${r}><span>${r}</span><span style="color:var(--texto-suave)">${plural(c, "cadastro", "cadastros")} · ${plural(v, "visita", "visitas")}</span></div>`)}
+        <p class="vazio" style="0.86;margin:10px 0 0">A página de cadastro foi aberta ${plural(visitasClube, "vez", "vezes")} em ${DIAS_RESUMO} dias.</p>
       </div>
       <div class="card">
         <h3>Próximos aniversários (30 dias)</h3>
         ${!aniversariantes.length && html`<p class="vazio">Nenhum nos próximos 30 dias.</p>`}
-        ${aniversariantes.map(({ m, em }) => html`<div class="toggle-linha" style="font-size:0.84rem" key=${m.id}><span>${niver(m)} · ${m.nome}${em === 0 ? " (hoje!)" : ""}</span>${!m.consentimento_marketing && html`<span class="chip chip-neutro">Não enviar</span>`}</div>`)}
+        ${aniversariantes.map(({ m, em }) => html`<div class="toggle-linha" style="font-size:0.91rem" key=${m.id}><span>${niver(m)} · ${m.nome}${em === 0 ? " (hoje!)" : ""}</span>${!m.consentimento_marketing && html`<span class="chip chip-neutro">Não enviar</span>`}</div>`)}
       </div>
     </div>
     <button class="botao-secundario" onClick=${() => abrir("clientes")}>Ver todos os clientes</button>
@@ -253,7 +253,7 @@ function Atividades({ dados }) {
     <div class="lista-contas">
       ${itens.slice(0, limite).map((i) => html`<div class="item-conta" key=${i.id}>
         <div class="item-conta-topo" style="margin:0">
-          <span style="font-size:0.86rem;overflow-wrap:anywhere;min-width:0">${i.texto}</span>
+          <span style="0.86;overflow-wrap:anywhere;min-width:0">${i.texto}</span>
           <span class=${"chip " + (i.ruim ? "chip-erro" : i.tipo === "cadastro" ? "chip-ok" : i.tipo === "visita" || i.tipo === "clique" ? "chip-neutro" : "chip-alerta")}>${TIPOS[i.tipo]}</span>
         </div>
         <div class="item-conta-meta" style="margin:3px 0 0">${formatarDataHora(i.em)}</div>

@@ -2,7 +2,7 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect, useMemo } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, getEstabelecimentoId, formatarMoeda, formatarData, hojeISO, diasAte } from "../lib/supabase.js";
-import Pagamentos from "./pagamentos.js?v=46";
+import Pagamentos from "./pagamentos.js?v=47";
 
 const html = htm.bind(h);
 

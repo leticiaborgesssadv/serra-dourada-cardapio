@@ -11,12 +11,12 @@ const html = htm.bind(h);
 const SETORES = [["cozinha", "Cozinha"], ["churrasqueira", "Churrasqueira"], ["bar", "Bar"], ["caixa", "Caixa"]];
 const PERIODOS = [["todos", "Almoço e bar"], ["almoco", "Só almoço"], ["bar", "Só bar (noite)"]];
 const campo = "width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--borda); background:var(--fundo-input); color:var(--texto); font-size:0.95rem; font-family:inherit;";
-const rotulo = "display:block; font-size:0.8rem; color:var(--texto-suave); margin:10px 0 4px;";
+const rotulo = "display:block; font-size:0.91rem; color:var(--texto-suave); margin:10px 0 4px;";
 
 const numOuNulo = (v) => (v === "" || v === null || v === undefined ? null : Number(String(v).replace(",", ".")));
 
 function Mensagem({ ok, erro }) {
-  return html`${erro && html`<div class="msg-erro">${erro}</div>`}${ok && html`<div style="color:var(--sucesso); font-size:0.85rem; margin-top:6px;">${ok}</div>`}`;
+  return html`${erro && html`<div class="msg-erro">${erro}</div>`}${ok && html`<div style="color:var(--sucesso); font-size:0.95rem; margin-top:6px;">${ok}</div>`}`;
 }
 
 // ---------- regras gerais ----------
@@ -67,7 +67,7 @@ function Geral({ estab }) {
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
         <div>
           <h3 style="margin:0;">Pedidos pelo WhatsApp</h3>
-          <div class="vazio" style="font-size:0.8rem;">Chave geral. Use para pausar em caso de problema ou movimento excessivo.</div>
+          <div class="vazio" style="font-size:0.91rem;">Chave geral. Use para pausar em caso de problema ou movimento excessivo.</div>
         </div>
         <button class=${c.aceitando_pedidos ? "botao-secundario" : "botao"} style="width:auto; min-width:200px; padding:14px 18px; font-size:1rem;" onClick=${alternarPedidos}>
           ${c.aceitando_pedidos ? "🟢 Ligado — tocar para pausar" : "🔴 Desligado — tocar para ligar"}
@@ -86,7 +86,7 @@ function Geral({ estab }) {
         <label><span style=${rotulo}>Máximo de itens por pedido</span><input type="number" min="1" max="200" style=${campo} value=${c.max_itens_por_pedido} onInput=${muda("max_itens_por_pedido")} /></label>
         <label><span style=${rotulo}>Happy hour</span><input type="checkbox" checked=${c.happy_hour_em_pedidos} onChange=${muda("happy_hour_em_pedidos")} /> aplicar preço de happy hour nos pedidos</label>
       </div>
-      <div class="vazio" style="font-size:0.78rem; margin-top:8px;">Horários de funcionamento vêm do cadastro do site (almoço e bar). Os campos "aceita pedidos até" servem para encerrar os pedidos antes do fechamento; em branco, vale até fechar.</div>
+      <div class="vazio" style="0.86; margin-top:8px;">Horários de funcionamento vêm do cadastro do site (almoço e bar). Os campos "aceita pedidos até" servem para encerrar os pedidos antes do fechamento; em branco, vale até fechar.</div>
       <button class="botao" style="margin-top:12px; width:auto; padding:12px 22px;" onClick=${() => salvar()}>Salvar configuração</button>
       <${Mensagem} ok=${ok} erro=${erro} />
     </div>
@@ -127,9 +127,9 @@ function Categorias({ estab }) {
   return html`
     <div class="card">
       <h3 style="margin-top:0;">Setor e horário de cada categoria</h3>
-      <div class="vazio" style="font-size:0.8rem; margin-bottom:8px;">Define para qual impressora vai a comanda e em que turno o item pode ser pedido. Categoria sem setor não aparece para o cliente. "Pergunta" é feita ao cliente quando ele escolhe um item da categoria (ex.: "Qual sabor?").</div>
+      <div class="vazio" style="font-size:0.91rem; margin-bottom:8px;">Define para qual impressora vai a comanda e em que turno o item pode ser pedido. Categoria sem setor não aparece para o cliente. "Pergunta" é feita ao cliente quando ele escolhe um item da categoria (ex.: "Qual sabor?").</div>
       <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+        <table style="width:100%; border-collapse:collapse; 0.86;">
           <thead><tr style="text-align:left; color:var(--texto-suave);"><th style="padding:6px;">Pedir?</th><th style="padding:6px;">Categoria</th><th style="padding:6px;">Setor</th><th style="padding:6px;">Turno</th><th style="padding:6px;">Pergunta ao cliente</th></tr></thead>
           <tbody>
             ${linhas.map((l, i) => html`
@@ -175,12 +175,12 @@ function Itens() {
   return html`
     <div class="card">
       <h3 style="margin-top:0;">Itens esgotados</h3>
-      <div class="vazio" style="font-size:0.8rem;">Item esgotado some na hora do WhatsApp, inclusive de carrinhos em andamento. ${esgotados.length ? html`<strong style="color:var(--alerta);">Esgotados agora: ${esgotados.map((i) => i.nome).join(", ")}</strong>` : ""}</div>
+      <div class="vazio" style="font-size:0.91rem;">Item esgotado some na hora do WhatsApp, inclusive de carrinhos em andamento. ${esgotados.length ? html`<strong style="color:var(--alerta);">Esgotados agora: ${esgotados.map((i) => i.nome).join(", ")}</strong>` : ""}</div>
       <input style=${campo + " margin:10px 0;"} value=${busca} onInput=${(e) => setBusca(e.target.value)} placeholder="Buscar item (ex.: picanha, coca)" />
       <div style="display:flex; flex-direction:column; gap:6px; max-height:420px; overflow-y:auto;">
         ${filtrados.slice(0, 80).map((i) => html`
           <div class="item-conta" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span><strong>${i.nome}</strong> <span style="font-size:0.75rem; color:var(--texto-suave);">${i.categoria} · ${formatarMoeda(i.preco)}</span></span>
+            <span><strong>${i.nome}</strong> <span style="0.86; color:var(--texto-suave);">${i.categoria} · ${formatarMoeda(i.preco)}</span></span>
             <span style="display:flex; gap:6px;">
               <button class="botao-secundario-pequeno" style=${i.esgotado ? "border-color:var(--erro); color:var(--erro);" : ""} onClick=${() => alternar(i, "esgotado")}>${i.esgotado ? "Esgotado — reativar" : "Marcar esgotado"}</button>
               <button class="botao-secundario-pequeno" onClick=${() => alternar(i, "aceita_pedido")}>${i.aceita_pedido ? "No WhatsApp" : "Fora do WhatsApp"}</button>
@@ -204,7 +204,7 @@ function Linha({ imp, onMuda }) {
       <label><span style=${rotulo}>Tipo</span><select style=${campo} value=${imp.modo} onChange=${(e) => onMuda({ ...imp, modo: e.target.value })}><option value="escpos">Térmica (Epson/ESC-POS)</option><option value="texto">Somente texto</option></select></label>
       <label><span style=${rotulo}>Colunas</span><input type="number" style=${campo} value=${imp.colunas} onInput=${(e) => onMuda({ ...imp, colunas: e.target.value })} /></label>
       <label><span style=${rotulo}>Vias</span><input type="number" min="1" max="3" style=${campo} value=${imp.vias} onInput=${(e) => onMuda({ ...imp, vias: e.target.value })} /></label>
-      <div><span style=${rotulo}>Setores</span>${SETORES.map(([v, t]) => html`<label style="margin-right:8px; font-size:0.85rem;"><input type="checkbox" checked=${imp.setores.includes(v)} onChange=${() => onMuda({ ...imp, setores: alternaSetor(imp.setores, v) })} /> ${t}</label>`)}</div>
+      <div><span style=${rotulo}>Setores</span>${SETORES.map(([v, t]) => html`<label style="margin-right:8px; font-size:0.95rem;"><input type="checkbox" checked=${imp.setores.includes(v)} onChange=${() => onMuda({ ...imp, setores: alternaSetor(imp.setores, v) })} /> ${t}</label>`)}</div>
     </div>`;
 }
 
@@ -261,10 +261,10 @@ function Impressoras({ estab }) {
   return html`
     <div class="card">
       <h3 style="margin-top:0;">Impressoras</h3>
-      <div class="vazio" style="font-size:0.8rem;">Cada impressora recebe as comandas dos setores marcados. Marque "Caixa" na que deve receber a via completa com preços e pagamento. O "nome no Windows" é exatamente o que aparece em Configurações › Impressoras do PC.</div>
+      <div class="vazio" style="font-size:0.91rem;">Cada impressora recebe as comandas dos setores marcados. Marque "Caixa" na que deve receber a via completa com preços e pagamento. O "nome no Windows" é exatamente o que aparece em Configurações › Impressoras do PC.</div>
       ${lista.map((imp) => html`
         <div class="item-conta" style="margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.8rem;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.91rem;">
             <span>${imp.ativo ? "🟢 Ativa" : "⚪ Desativada"}${imp.ultimo_contato ? ` · último sinal do PC: ${formatarDataHora(imp.ultimo_contato)}` : " · ainda sem sinal do PC"}</span>
             ${imp.ultimo_erro && html`<span style="color:var(--erro);">Último erro: ${imp.ultimo_erro}</span>`}
           </div>
@@ -281,14 +281,14 @@ function Impressoras({ estab }) {
       </div>
 
       <h3 style="margin:22px 0 4px;">Programa de impressão (PC do restaurante)</h3>
-      <div class="vazio" style="font-size:0.8rem;">Gere uma chave e cole no arquivo <code>agente.config.json</code> do PC. A chave aparece <strong>uma única vez</strong> e não deve ser enviada por WhatsApp ou e-mail.</div>
+      <div class="vazio" style="font-size:0.91rem;">Gere uma chave e cole no arquivo <code>agente.config.json</code> do PC. A chave aparece <strong>uma única vez</strong> e não deve ser enviada por WhatsApp ou e-mail.</div>
       ${agentes.map((a) => html`
-        <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.85rem; margin-top:6px;">
+        <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.95rem; margin-top:6px;">
           <span>${a.ativo ? "🟢" : "⚪"} ${a.nome} · ${a.ultimo_contato ? "último sinal " + formatarDataHora(a.ultimo_contato) : "nunca conectou"}</span>
           ${a.ativo && html`<button class="botao-secundario-pequeno" onClick=${() => desativarAgente(a)}>Desligar chave</button>`}
         </div>`)}
       <button class="botao-secundario" style="margin-top:10px;" onClick=${gerarToken}>Gerar nova chave do programa</button>
-      ${token && html`<div class="item-conta" style="margin-top:10px; word-break:break-all;"><div style="font-size:0.8rem; color:var(--alerta); margin-bottom:4px;">Copie agora — ela não será mostrada de novo:</div><code style="font-size:0.95rem;">${token}</code></div>`}
+      ${token && html`<div class="item-conta" style="margin-top:10px; word-break:break-all;"><div style="font-size:0.91rem; color:var(--alerta); margin-bottom:4px;">Copie agora — ela não será mostrada de novo:</div><code style="font-size:0.95rem;">${token}</code></div>`}
       <${Mensagem} ok=${ok} erro=${erro} />
     </div>
   `;

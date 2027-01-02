@@ -6,27 +6,28 @@ import Cozinha from "./cozinha.js";
 
 const html = htm.bind(h);
 
-const VERSAO_CACHE = "46";
+const VERSAO_CACHE = "47";
 const PAPEIS_COM_ACESSO = ["gerencia", "cozinha", "caixa"];
 
+// a ordem aqui é a ordem do menu; "grupo" é o título que separa as partes
 const MODULOS = [
-  { rota: "clube", rotulo: "Clientes e atividades", pronto: true },
-  { rota: "metas", rotulo: "Metas do mês", pronto: true },
-  { rota: "equipe", rotulo: "Escala e ponto", pronto: true },
-  { rota: "pedidos", rotulo: "Pedidos (WhatsApp)", pronto: true, caixa: true },
-  { rota: "config-pedidos", rotulo: "Configurar pedidos", pronto: true },
-  { rota: "reservas", rotulo: "Reservas", pronto: true, caixa: true },
-  { rota: "triagem", rotulo: "Triagem da gestão", pronto: true },
-  { rota: "financeiro", rotulo: "Financeiro", pronto: true },
-  { rota: "estoque", rotulo: "Estoque e CMV", pronto: true },
-  { rota: "etiquetas", rotulo: "Etiquetas", pronto: true },
-  { rota: "compras", rotulo: "Compras e fornecedores", pronto: true },
-  { rota: "vendas", rotulo: "Vendas e Colibri", pronto: true },
-  { rota: "dashboard", rotulo: "Dashboard", pronto: true },
-  { rota: "rh", rotulo: "RH e equipe", pronto: true },
-  { rota: "documentos", rotulo: "Documentos e fiscal", pronto: true },
-  { rota: "marketing", rotulo: "Marketing e CRM", pronto: true },
-  { rota: "whatsapp", rotulo: "WhatsApp", pronto: true, caixa: true },
+  { grupo: "Visão geral", rota: "clube", rotulo: "Clientes e atividades", pronto: true },
+  { grupo: "Visão geral", rota: "dashboard", rotulo: "Dashboard", pronto: true },
+  { grupo: "Visão geral", rota: "metas", rotulo: "Metas do mês", pronto: true },
+  { grupo: "Atendimento", rota: "pedidos", rotulo: "Pedidos (WhatsApp)", pronto: true, caixa: true },
+  { grupo: "Atendimento", rota: "config-pedidos", rotulo: "Configurar pedidos", pronto: true },
+  { grupo: "Atendimento", rota: "reservas", rotulo: "Reservas", pronto: true, caixa: true },
+  { grupo: "Atendimento", rota: "whatsapp", rotulo: "WhatsApp", pronto: true, caixa: true },
+  { grupo: "Atendimento", rota: "triagem", rotulo: "Triagem da gestão", pronto: true },
+  { grupo: "Atendimento", rota: "marketing", rotulo: "Marketing e CRM", pronto: true },
+  { grupo: "Dinheiro", rota: "vendas", rotulo: "Vendas e Colibri", pronto: true },
+  { grupo: "Dinheiro", rota: "financeiro", rotulo: "Financeiro", pronto: true },
+  { grupo: "Dinheiro", rota: "compras", rotulo: "Compras e fornecedores", pronto: true },
+  { grupo: "Cozinha e estoque", rota: "estoque", rotulo: "Estoque e CMV", pronto: true },
+  { grupo: "Cozinha e estoque", rota: "etiquetas", rotulo: "Etiquetas", pronto: true },
+  { grupo: "Equipe e empresa", rota: "equipe", rotulo: "Escala e ponto", pronto: true },
+  { grupo: "Equipe e empresa", rota: "rh", rotulo: "RH e equipe", pronto: true },
+  { grupo: "Equipe e empresa", rota: "documentos", rotulo: "Documentos e fiscal", pronto: true },
 ];
 
 // O caixa vê só as telas marcadas com "caixa: true"; a gerência vê tudo.
@@ -46,13 +47,14 @@ function Nav({ rotaAtual, nomeUsuario, onSair, contagemAlertas, modulos, editaSi
     <nav class="gestao-nav">
       <div class="gestao-nav-topo">
         <img class="logo-painel" src="../img/logo-serra.png" width="367" height="276" alt="Serra Dourada, gestão" />
-        <a href="#/dashboard" class="nav-sino" title="Alertas pendentes">
-          🔔
+        <a href="#/dashboard" class="nav-sino" title="Alertas pendentes" aria-label=${`Alertas pendentes: ${contagemAlertas}`}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></svg>
           ${contagemAlertas > 0 && html`<span class="nav-sino-contagem">${contagemAlertas > 9 ? "9+" : contagemAlertas}</span>`}
         </a>
       </div>
       <div class="gestao-nav-links">
-        ${modulos.map((m) => html`
+        ${modulos.map((m, i) => html`
+          ${(!i || modulos[i - 1].grupo !== m.grupo) && html`<div class="gestao-nav-grupo">${m.grupo}</div>`}
           <a href="#/${m.rota}" class=${"gestao-nav-link" + (rotaAtual === m.rota ? " ativo" : "") + (!m.pronto ? " desabilitado" : "")}>
             ${m.rotulo}
           </a>

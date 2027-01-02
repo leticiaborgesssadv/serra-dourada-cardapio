@@ -66,7 +66,7 @@ function CartaoBar({ bar }) {
       <div><small>${bar.falta > 0 ? "Falta" : "Passou da meta em"}</small><strong class=${bar.falta > 0 ? "" : "valor-destaque"}>${formatarMoeda(Math.abs(bar.meta - bar.noite))}</strong></div>
     </div>
     <div class="barra-linha" style="margin:14px 0 6px"><div class="barra" style="height:22px"><div class="barra-preenchida" style=${`width:${Math.min(100, pct)}%`}></div></div><span class="valor" style="width:52px;font-weight:700">${Math.floor(pct)}%</span></div>
-    <p class="desc-form" style="margin:10px 0 12px;font-size:0.84rem;line-height:1.55">
+    <p class="desc-form" style="margin:10px 0 12px;font-size:0.91rem;line-height:1.55">
       ${bar.falta <= 0 && html`<b style="color:var(--sucesso)">Meta batida.</b> `}
       ${bar.falta <= 0 && bar.proxima && html`Para a próxima faixa de prêmio faltam ${formatarMoeda(alvo)}. `}
       ${alvo > 0 && (bar.noites > 0 ? html`Dá ${formatarMoeda(alvo / bar.noites)} por noite, em ${bar.noites} ${bar.noites === 1 ? "noite" : "noites"}. ` : "Não há mais noites abertas neste mês. ")}
@@ -91,7 +91,7 @@ function VendasGarcom({ mes, garcons, nomes }) {
     <div class="tabela-preview-wrap"><table class="tabela-preview"><thead><tr><th>Garçom</th><th>Vendeu</th><th>Dias</th><th>Média por dia</th><th>Serviço recebido</th><th>Aproveitamento</th></tr></thead>
       <tbody>${linhas.map((l) => html`<tr key=${l.id}><td><b>${l.nome}</b></td><td>${formatarMoeda(l.venda)}</td><td>${l.dias}</td><td>${formatarMoeda(l.venda / l.dias)}</td><td>${formatarMoeda(l.recebido)}</td><td>${l.calculado ? ((l.recebido / l.calculado) * 100).toFixed(1).replace(".", ",") + "%" : "—"}</td></tr>`)}
         <tr><td><b>Total</b></td><td><b>${formatarMoeda(linhas.reduce((s, l) => s + l.venda, 0))}</b></td><td></td><td></td><td><b>${formatarMoeda(linhas.reduce((s, l) => s + l.recebido, 0))}</b></td><td></td></tr></tbody></table></div>
-    <p class="desc-form" style="margin:10px 0 0;font-size:0.8rem;line-height:1.5">Vendas até ${ultimo.slice(8)}/${ultimo.slice(5, 7)}. Esta ordem é só por venda. A classificação do prêmio usa os seis critérios do regulamento e é decidida pela gestão.</p>
+    <p class="desc-form" style="margin:10px 0 0;font-size:0.91rem;line-height:1.5">Vendas até ${ultimo.slice(8)}/${ultimo.slice(5, 7)}. Esta ordem é só por venda. A classificação do prêmio usa os seis critérios do regulamento e é decidida pela gestão.</p>
   </div>`;
 }
 
@@ -124,7 +124,7 @@ function ProdutosGarcom({ mes, nomes }) {
         <tbody>${GRUPOS.map((n) => html`<tr key=${n}><td>${n}</td>${garcons.map((g) => { const l = g.itens.filter((i) => i.grupo === n); return html`<td>${formatarMoeda(soma(l))} <span style="color:var(--texto-suave)">(${num(l.reduce((s, i) => s + Number(i.qtd), 0))})</span></td>`; })}</tr>`)}
           <tr><td><b>Total</b></td>${garcons.map((g) => html`<td><b>${formatarMoeda(g.estrategico)}</b></td>`)}</tr>
           <tr><td>Parte da venda</td>${garcons.map((g) => html`<td>${num((g.estrategico / g.total) * 100)}%</td>`)}</tr></tbody></table></div>
-      <p class="desc-form" style="margin:10px 0 0;font-size:0.8rem;line-height:1.5">Entre parênteses, a quantidade vendida. Cortes nobres são os espetos de picanha e filé mignon.</p>
+      <p class="desc-form" style="margin:10px 0 0;font-size:0.91rem;line-height:1.5">Entre parênteses, a quantidade vendida. Cortes nobres são os espetos de picanha e filé mignon.</p>
     </div>
     <div class="card"><h3>Produtos mais vendidos</h3>
       <div class="linha-campos duas"><div><label>Garçom</label><select value=${quem} onChange=${(e) => setQuem(e.target.value)}><option value="">Todos</option>${garcons.map((g) => html`<option value=${g.id}>${g.nome}</option>`)}</select></div>
@@ -132,7 +132,7 @@ function ProdutosGarcom({ mes, nomes }) {
       ${!lista.length && html`<p class="vazio">Nenhum produto encontrado.</p>`}
       ${lista.length > 0 && html`<div class="tabela-preview-wrap"><table class="tabela-preview"><thead><tr><th>Produto</th><th>Quantidade</th><th>Vendeu</th></tr></thead>
         <tbody>${lista.slice(0, 15).map((p) => html`<tr key=${p.nome}><td>${p.nome}</td><td>${num(p.qtd)}</td><td>${formatarMoeda(p.valor)}</td></tr>`)}</tbody></table></div>`}
-      ${lista.length > 15 && html`<p class="desc-form" style="margin:10px 0 0;font-size:0.8rem">Mostrando 15 de ${lista.length}. Use a busca para achar os outros.</p>`}
+      ${lista.length > 15 && html`<p class="desc-form" style="margin:10px 0 0;font-size:0.91rem">Mostrando 15 de ${lista.length}. Use a busca para achar os outros.</p>`}
     </div>
   </div>`;
 }
@@ -203,7 +203,7 @@ function PainelMeta() {
   return html`<div>
     <div class="sub-tabs" style="flex-wrap:wrap">${meses.map((m) => html`<button key=${m} class=${"sub-tab" + (m === mes ? " ativo" : "")} onClick=${() => { setMes(m); setOk(""); setErro(""); }}>${nomeMes(m)}</button>`)}</div>
     ${erro && html`<div class="msg-erro" style="margin-bottom:12px">${erro}</div>`}
-    ${ok && html`<div style="color:var(--sucesso);margin-bottom:12px;font-size:0.86rem">${ok}</div>`}
+    ${ok && html`<div style="color:var(--sucesso);margin-bottom:12px;0.86">${ok}</div>`}
     ${bar && html`<${CartaoBar} bar=${bar} />`}
     <${VendasGarcom} mes=${mes} garcons=${dados.garcons} nomes=${dados.nomes} />
     <${ProdutosGarcom} mes=${mes} nomes=${dados.nomes} />
@@ -217,7 +217,7 @@ function PainelMeta() {
         <div><small>${meta && r.total >= meta ? "Passou da meta em" : "Falta"}</small><strong class=${meta && r.total >= meta ? "valor-destaque" : ""}>${meta ? formatarMoeda(Math.abs(meta - r.total)) : "—"}</strong></div>
       </div>
       ${meta > 0 && html`<div class="barra-linha" style="margin:14px 0 6px"><div class="barra" style="height:22px"><div class="barra-preenchida" style=${`width:${Math.min(100, pct)}%`}></div></div><span class="valor" style="width:52px;font-weight:700">${Math.floor(pct)}%</span></div>`}
-      <p class="desc-form" style="margin:10px 0 0;font-size:0.84rem;line-height:1.55">
+      <p class="desc-form" style="margin:10px 0 0;font-size:0.91rem;line-height:1.55">
         ${meta > 0 && r.falta > 0 && r.restantes > 0 && html`Para bater a meta, precisa vender <b style="color:var(--dourado-claro)">${formatarMoeda(r.porDia)}</b>${r.restantes === 1 ? " no único dia aberto que resta. " : ` por dia nos ${r.restantes} dias abertos que restam. `}`}
         ${r.doMes.length > 0 && html`A média foi de ${formatarMoeda(r.media)} por dia aberto. `}
         ${r.doMes.length > 0 && r.restantes > 0 && html`Nesse ritmo, o mês fecha em ${formatarMoeda(r.projecao)}. `}

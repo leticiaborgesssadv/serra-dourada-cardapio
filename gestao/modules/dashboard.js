@@ -83,29 +83,36 @@ function GraficoFaturamentoMensal() {
     if (carregando || !canvasRef.current || !dados.length) return;
     if (chartRef.current) chartRef.current.destroy();
     chartRef.current = new Chart(canvasRef.current, {
-      type: "line",
+      type: "bar",
       data: {
         labels: dados.map((d) => formatarMesLabel(d.mes)),
         datasets: [{
           label: "Faturamento",
           data: dados.map((d) => Number(d.receita_bruta)),
-          borderColor: "#c9a227",
-          backgroundColor: "rgba(201,162,39,0.15)",
-          fill: true,
-          tension: 0.3,
-          pointBackgroundColor: "#c9a227",
+          backgroundColor: "#c9a227",
+          hoverBackgroundColor: "#e8c766",
+          borderRadius: 8,
+          maxBarThickness: 110,
         }],
       },
+      // valor escrito em cima de cada barra
+      plugins: [{ id: "valores", afterDatasetsDraw: (c) => {
+        c.ctx.save(); c.ctx.fillStyle = "#f6ead0"; c.ctx.textAlign = "center"; c.ctx.font = "700 15px Figtree, sans-serif";
+        c.getDatasetMeta(0).data.forEach((b, i) => c.ctx.fillText((dados[i].receita_bruta / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + " mil", b.x, b.y - 9));
+        c.ctx.restore();
+      } }],
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 26 } },
+        font: { family: "Figtree, sans-serif", size: 14 },
         plugins: {
           legend: { display: false },
           tooltip: { callbacks: { label: (ctx) => formatarMoeda(ctx.parsed.y) } },
         },
         scales: {
-          y: { beginAtZero: true, ticks: { color: "#cdbb99", callback: (v) => formatarMoeda(v) }, grid: { color: "#4a3520" } },
-          x: { ticks: { color: "#cdbb99" }, grid: { display: false } },
+          y: { display: false, beginAtZero: true },
+          x: { ticks: { color: "#cdbb99", font: { family: "Figtree, sans-serif", size: 14 } }, grid: { display: false }, border: { color: "#4a3520" } },
         },
       },
     });
@@ -113,27 +120,26 @@ function GraficoFaturamentoMensal() {
   }, [dados, carregando]);
 
   return html`
-    <div class="card">
-      <h3 style="margin-bottom: 14px;">Vendas por mês</h3>
+    <div class="card largo">
+      <h3>Vendas por mês</h3>
       ${carregando
         ? html`<p class="vazio">Carregando…</p>`
         : !dados.length
           ? html`<p class="vazio">Ainda não há vendas do Colibri no painel.</p>`
-          : html`<div style="height: 260px;"><canvas ref=${canvasRef}></canvas></div>`}
+          : html`<div style="position:relative; flex:1; min-height: 300px;"><canvas ref=${canvasRef}></canvas></div>`}
     </div>
   `;
 }
 
-
-function Variacao({ atual, anterior }) {
+function Variacao({ atual, anterior, neutra }) {
   if (!anterior) return null;
   const pct = ((atual - anterior) / anterior) * 100;
   const positivo = pct >= 0;
-  return html`<span style="font-size:0.72rem; font-weight:700; color: var(${positivo ? "--sucesso" : "--erro"}); margin-left:6px;">${positivo ? "▲" : "▼"} ${Math.abs(pct).toFixed(0)}%</span>`;
+  return html`<span style="font-size:0.95rem; font-weight:700; white-space:nowrap; color: var(${neutra ? "--texto-suave" : positivo ? "--sucesso" : "--erro"}); margin-left:6px;">${positivo ? "▲" : "▼"} ${Math.abs(pct).toFixed(0)}%</span>`;
 }
 
 function Secao({ titulo, children }) {
-  return html`<div class="card"><h3 style="margin-bottom: 14px;">${titulo}</h3>${children}</div>`;
+  return html`<div class="card"><h3>${titulo}</h3>${children}</div>`;
 }
 
 const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -203,7 +209,7 @@ function VisaoGeral() {
       const hojeIso = isoDe(new Date()), mesAtual = hojeIso.slice(0, 7), mesPassado = mesAnterior(mesAtual);
       const [vendas, contasPagarRes, insumosRes, pagamentos] = await Promise.all([
         buscarVendas(mesPassado + "-01"),
-        sb.from("conta_pagar").select("valor, status, vencimento, pago_em"),
+        sb.from("conta_pagar").select("descricao, valor, status, vencimento, pago_em"),
         sb.from("insumo").select("nome, estoque_atual, ponto_reposicao"),
         buscarPagamentos(mesPassado + "-01", hojeIso),
       ]);
@@ -245,46 +251,50 @@ function VisaoGeral() {
   const d = dados;
 
   return html`
-    <div>
+    <div class="painel">
       <${Secao} titulo=${d.ultimo ? `Último dia com venda: ${diaBr(d.ultimo.dia)}` : "Último dia com venda"}>
         ${!d.ultimo
           ? html`<p class="vazio">Ainda não há vendas do Colibri no painel.</p>`
-          : html`<div class="stat-grid">
-              <div class="stat-box"><div class="stat-num">${formatarMoeda(totalDia(d.ultimo))}</div><div class="stat-lbl">Vendido</div></div>
-              <div class="stat-box"><div class="stat-num">${formatarMoeda(d.ultimo.almoco)}</div><div class="stat-lbl">Almoço</div></div>
-              <div class="stat-box"><div class="stat-num">${formatarMoeda(d.ultimo.noite)}</div><div class="stat-lbl">Noite</div></div>
-              <div class="stat-box"><div class="stat-num">${d.ultimo.contas || "—"}</div><div class="stat-lbl">Contas${d.ultimo.contas ? `, média de ${formatarMoeda(ticketDe([d.ultimo]))}` : ""}</div></div>
-            </div>`}
-        <p class="desc-form">As vendas de cada dia chegam do Colibri no dia seguinte, às 11h30, sem a taxa de serviço.</p>
+          : html`<div class="numero-grande">${formatarMoeda(totalDia(d.ultimo))}</div>
+            <div class="numero-legenda">${d.ultimo.contas ? `${d.ultimo.contas} contas, média de ${formatarMoeda(ticketDe([d.ultimo]))}` : "vendidos no dia"}</div>
+            <div class="divide" aria-hidden="true"><i style=${`flex:${Number(d.ultimo.almoco)}`}></i><i style=${`flex:${Number(d.ultimo.noite)}`}></i></div>
+            <dl class="conta-linhas" style="margin-top:8px">
+              <div style="border:0"><dt><i class="ponto-cor" style="background:var(--dourado-claro)"></i>Almoço</dt><dd>${formatarMoeda(d.ultimo.almoco)}</dd></div>
+              <div><dt><i class="ponto-cor" style="background:#a5652a"></i>Noite</dt><dd>${formatarMoeda(d.ultimo.noite)}</dd></div>
+            </dl>`}
+        <p class="desc-form">Chega do Colibri no dia seguinte, às 11h30, sem a taxa de serviço.</p>
       </${Secao}>
 
       <${Secao} titulo="Este mês">
-        <div class="stat-grid">
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.faturamentoMes)}<${Variacao} atual=${d.faturamentoMes} anterior=${d.mesmoPeriodo} /></div><div class="stat-lbl">${d.ateDia ? `Vendas até o dia ${d.ateDia}, comparado ao mesmo período do mês passado` : "Ainda sem vendas neste mês"}</div></div>
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.comprasMes)}<${Variacao} atual=${d.comprasMes} anterior=${d.comprasMesPassado} /></div><div class="stat-lbl">Pago a fornecedores, comparado ao mesmo período do mês passado</div></div>
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.contaMes.bar)}</div><div class="stat-lbl">Pagamentos do bar</div></div>
-          <div class="stat-box ${d.contaMes.sobra < 0 ? "stat-erro" : ""}"><div class="stat-num">${formatarMoeda(d.contaMes.sobra)}</div><div class="stat-lbl">Sobra dos pagamentos registrados</div></div>
-        </div>
-        <p class="desc-form">As vendas vão até ontem e os pagamentos até o último comprovante do Notion, por isso a sobra pode ficar negativa no começo do mês.</p>
+        <div class="numero-grande">${formatarMoeda(d.faturamentoMes)}<${Variacao} atual=${d.faturamentoMes} anterior=${d.mesmoPeriodo} /></div>
+        <div class="numero-legenda">${d.ateDia ? `vendidos até o dia ${d.ateDia}${d.mesmoPeriodo ? ", comparado ao mesmo período do mês passado" : ""}` : "Ainda sem vendas neste mês"}</div>
+        <dl class="conta-linhas">
+          <div><dt>Pagamentos do bar</dt><dd>${formatarMoeda(d.contaMes.bar)}</dd></div>
+          <div><dt>Só fornecedores</dt><dd><${Variacao} atual=${d.comprasMes} anterior=${d.comprasMesPassado} neutra /> ${formatarMoeda(d.comprasMes)}</dd></div>
+          ${d.ateDia && html`<div class=${"soma" + (d.contaMes.sobra < 0 ? " negativo" : "")}><dt>Sobra dos pagamentos registrados</dt><dd>${formatarMoeda(d.contaMes.sobra)}</dd></div>`}
+        </dl>
+        <p class="desc-form">${d.ateDia ? "As vendas vão até ontem e os pagamentos até o último comprovante do Notion." : "A sobra do mês aparece quando chegar a primeira venda."}</p>
       </${Secao}>
-
-      <${Secao} titulo=${`Mês passado: ${nomeMes(d.mesPassado)}`}>
-        <div class="stat-grid">
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.contaPassado.vendido)}</div><div class="stat-lbl">Vendas</div></div>
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.contaPassado.bar)}</div><div class="stat-lbl">Pagamentos do bar</div></div>
-          <div class="stat-box ${d.contaPassado.sobra < 0 ? "stat-erro" : ""}"><div class="stat-num">${formatarMoeda(d.contaPassado.sobra)}</div><div class="stat-lbl">Sobra dos pagamentos registrados</div></div>
-          <div class="stat-box ${d.contaPassado.sobraFinal < 0 ? "stat-erro" : ""}"><div class="stat-num">${formatarMoeda(d.contaPassado.sobraFinal)}</div><div class="stat-lbl">Sobra depois do pessoal (${formatarMoeda(d.contaPassado.pessoal)})</div></div>
-        </div>
-        <div class="alerta-banner" style="margin-top:14px"><strong>A sobra não é o lucro.</strong> É o que foi vendido menos os comprovantes do Notion. Ainda faltam taxas da maquininha e do iFood, débitos automáticos, compras em dinheiro${d.emAberto > 0 ? ` e ${formatarMoeda(d.emAberto)} em contas em aberto` : ""}.${d.contaPassado.semValor ? ` ${d.contaPassado.semValor} comprovante(s) do mês passado estão sem valor.` : ""} <a href="#/financeiro" style="color:inherit">Ver os pagamentos</a></div>
-      </${Secao}>
-
-      <${GraficoFaturamentoMensal} />
 
       <${Secao} titulo="Precisa de atenção">
         ${!d.vencidas.length && !d.vencendo7.length && !d.insumosBaixos.length && html`<p class="vazio">Nada pendente no momento.</p>`}
         ${d.vencidas.length > 0 && html`<div class="alerta-banner" style="border-color: var(--erro); color: var(--erro); background: rgba(229,72,77,0.1);">${d.vencidas.length} conta(s) vencida(s): ${formatarMoeda(d.vencidas.reduce((a, c) => a + Number(c.valor), 0))}</div>`}
         ${d.vencendo7.length > 0 && html`<div class="alerta-banner">${d.vencendo7.length} conta(s) vencendo nos próximos 7 dias: ${formatarMoeda(d.vencendo7.reduce((a, c) => a + Number(c.valor), 0))}</div>`}
+        ${d.vencidas.length + d.vencendo7.length > 0 && html`<dl class="conta-linhas" style="margin-bottom:16px">${[...d.vencidas, ...d.vencendo7].sort((a, b) => a.vencimento.localeCompare(b.vencimento)).slice(0, 4).map((c) => html`<div key=${c.descricao + c.vencimento}><dt>${diaBr(c.vencimento)} ${c.descricao}</dt><dd>${formatarMoeda(c.valor)}</dd></div>`)}</dl><a href="#/financeiro" style="color:var(--dourado-claro); margin-bottom:12px">Ver todas as contas</a>`}
         ${d.insumosBaixos.length > 0 && html`<div class="alerta-banner">${d.insumosBaixos.length} insumo(s) com estoque baixo: ${d.insumosBaixos.map((i) => i.nome).join(", ")}</div>`}
+      </${Secao}>
+
+      <${GraficoFaturamentoMensal} />
+
+      <${Secao} titulo=${`Mês passado: ${nomeMes(d.mesPassado)}`}>
+        <dl class="conta-linhas">
+          <div style="border:0; padding-top:0"><dt>Vendas</dt><dd>${formatarMoeda(d.contaPassado.vendido)}</dd></div>
+          <div><dt>Pagamentos do bar</dt><dd>− ${formatarMoeda(d.contaPassado.bar)}</dd></div>
+          <div class=${"soma" + (d.contaPassado.sobra < 0 ? " negativo" : "")}><dt>Sobra dos pagamentos registrados</dt><dd>${formatarMoeda(d.contaPassado.sobra)}</dd></div>
+          <div><dt>Pessoal e família</dt><dd>− ${formatarMoeda(d.contaPassado.pessoal)}</dd></div>
+          <div class=${"soma" + (d.contaPassado.sobraFinal < 0 ? " negativo" : "")}><dt>Sobra depois do pessoal</dt><dd>${formatarMoeda(d.contaPassado.sobraFinal)}</dd></div>
+        </dl>
+        <div class="alerta-banner" style="margin-top:14px"><strong>A sobra não é o lucro.</strong> É o que foi vendido menos os comprovantes do Notion. Ainda faltam taxas da maquininha e do iFood, débitos automáticos, compras em dinheiro${d.emAberto > 0 ? ` e ${formatarMoeda(d.emAberto)} em contas em aberto` : ""}.${d.contaPassado.semValor ? ` ${d.contaPassado.semValor} comprovante(s) do mês passado estão sem valor.` : ""} <a href="#/financeiro" style="color:inherit">Ver os pagamentos</a></div>
       </${Secao}>
     </div>
   `;
@@ -403,7 +413,7 @@ function PainelRelatorios() {
       ${gerando
         ? html`<p class="vazio">Gerando…</p>`
         : html`
-          <pre style="white-space: pre-wrap; font-family: inherit; background: var(--fundo-input); border: 1px solid var(--borda); border-radius: 9px; padding: 14px; font-size: 0.86rem; line-height: 1.5;">${texto}</pre>
+          <pre style="white-space: pre-wrap; font-family: inherit; background: var(--fundo-input); border: 1px solid var(--borda); border-radius: 9px; padding: 14px; 0.86; line-height: 1.5;">${texto}</pre>
           <div style="display:flex; gap:8px;">
             <button class="botao-secundario" onClick=${copiar}>${copiado ? "Copiado!" : "Copiar texto"}</button>
             <button class="botao-secundario" onClick=${baixarPdf}>Baixar PDF</button>

@@ -9,7 +9,7 @@ import { sb, SUPABASE_URL, ANON_KEY, getEstabelecimentoId, formatarDataHora } fr
 const html = htm.bind(h);
 
 const campo = "width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--borda); background:var(--fundo-input); color:var(--texto); font-size:0.95rem; font-family:inherit;";
-const rotulo = "display:block; font-size:0.8rem; color:var(--texto-suave); margin:10px 0 4px;";
+const rotulo = "display:block; font-size:0.91rem; color:var(--texto-suave); margin:10px 0 4px;";
 
 const CATEGORIA = {
   reclamacao: "Reclamação", gerente: "Falar com a gerência", curriculo: "Currículo", fornecedor: "Fornecedor",
@@ -125,7 +125,7 @@ function Detalhe({ a, cfg, onMudou }) {
         ${ordenarCampos(a.dados).map(([k, v]) => html`<span style="color:var(--texto-suave);">${k}</span><span style="white-space:pre-wrap;">${String(v)}</span>`)}
       </div>
       ${anexos.length > 0 && html`
-        <div style="font-size:0.88rem;">
+        <div style="font-size:0.95rem;">
           <strong>Arquivos</strong>
           ${anexos.map((x) => html`<div>📎 ${x.nome_arquivo} ·
             ${x.status === "salvo" ? html`<a href="#" onClick=${(ev) => { ev.preventDefault(); abrirAnexo(x); }} style="color:var(--dourado-claro);">abrir</a>`
@@ -148,8 +148,8 @@ function Detalhe({ a, cfg, onMudou }) {
         <input style=${campo} value=${nota} onInput=${(e) => setNota(e.target.value)} placeholder="Anotação interna (o cliente não vê)" />
         <button class="botao-secundario-pequeno" disabled=${ocupado || !nota.trim()} onClick=${() => { atualizar({ p_nota: nota }, "Anotação salva."); setNota(""); }}>Anotar</button>
       </div>
-      ${msg && html`<div style="font-size:0.85rem;">${msg}</div>`}
-      <div style="font-size:0.8rem; color:var(--texto-suave); display:flex; flex-direction:column; gap:2px;">
+      ${msg && html`<div style="font-size:0.95rem;">${msg}</div>`}
+      <div style="font-size:0.91rem; color:var(--texto-suave); display:flex; flex-direction:column; gap:2px;">
         <strong style="color:var(--texto);">Histórico</strong>
         ${eventos.map((e) => html`<div>${formatarDataHora(e.criado_em)} — ${descrever(e)}</div>`)}
       </div>
@@ -177,7 +177,7 @@ function Configuracao({ estab, cfg, onSalvo }) {
   return html`
     <div class="card">
       <h3 style="margin-top:0;">Aviso à gestão</h3>
-      <div class="vazio" style="font-size:0.8rem;">
+      <div class="vazio" style="font-size:0.91rem;">
         O número da gestão nunca é mostrado ao cliente. O aviso automático usa uma <strong>mensagem modelo aprovada pela Meta</strong>
         (sem ela, a Meta não deixa o robô iniciar conversa). Texto sugerido para cadastrar na Meta, categoria "Utilidade":
         <em>"Novo atendimento {{1}} · {{2}} · prioridade {{3}}. Veja os detalhes no painel."</em>
@@ -193,7 +193,7 @@ function Configuracao({ estab, cfg, onSalvo }) {
         ${Object.entries(PRIORIDADE).map(([k, v]) => html`<label><input type="checkbox" checked=${c.avisar_prioridades.includes(k)} onChange=${() => alterna(k)} /> ${v.txt}</label>`)}
       </div>
       <button class="botao" style="margin-top:12px; width:auto; padding:10px 20px;" onClick=${salvar}>Salvar</button>
-      ${msg && html`<div style="font-size:0.85rem; margin-top:6px;">${msg}</div>`}
+      ${msg && html`<div style="font-size:0.95rem; margin-top:6px;">${msg}</div>`}
     </div>`;
 }
 
@@ -259,9 +259,9 @@ export default function Triagem() {
                 <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; cursor:pointer;" onClick=${() => setAberto(aberto === a.id ? null : a.id)}>
                   <div>
                     <strong>${CATEGORIA[a.categoria]}</strong>
-                    <span style="color:var(--texto-suave); font-size:0.8rem;"> · ${a.protocolo} · ${tempo(a.criado_em)}</span>
-                    <div style="font-size:0.88rem; margin-top:2px;">${a.nome || "Sem nome"}${a.resumo ? " — " + a.resumo : ""}</div>
-                    <div style="font-size:0.75rem; color:var(--texto-suave);">
+                    <span style="color:var(--texto-suave); font-size:0.91rem;"> · ${a.protocolo} · ${tempo(a.criado_em)}</span>
+                    <div style="font-size:0.95rem; margin-top:2px;">${a.nome || "Sem nome"}${a.resumo ? " — " + a.resumo : ""}</div>
+                    <div style="0.86; color:var(--texto-suave);">
                       ${STATUS[a.status]}${a.funcionario?.nome ? " · com " + a.funcionario.nome : ""}${AVISO[a.aviso_gestao] ? " · " + AVISO[a.aviso_gestao] : ""}
                     </div>
                   </div>

@@ -54,26 +54,26 @@ function CartaoPedido({ p, coluna, onAcao, ocupado }) {
     <div class="item-conta" style=${"display:flex; flex-direction:column; gap:8px;" + (atrasado ? "border-color:var(--alerta);" : "")}>
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
         <strong style="font-size:1.35rem; color:var(--dourado-claro);">#${String(p.numero).padStart(3, "0")}</strong>
-        <span style="font-size:0.8rem; color:var(--texto-suave);">${hora(p.criado_em)} · ${p.modalidade === "entrega" ? "Entrega" : "Retirada"}${atrasado ? html` · <span style="color:var(--alerta); font-weight:700;">${minutosDesde(p.criado_em)} min</span>` : ""}</span>
+        <span style="font-size:0.91rem; color:var(--texto-suave);">${hora(p.criado_em)} · ${p.modalidade === "entrega" ? "Entrega" : "Retirada"}${atrasado ? html` · <span style="color:var(--alerta); font-weight:700;">${minutosDesde(p.criado_em)} min</span>` : ""}</span>
       </div>
       <div style="font-weight:700;">${p.cliente_nome}</div>
-      ${p.modalidade === "entrega" && html`<div style="font-size:0.82rem; color:var(--texto-suave);">📍 ${p.endereco}</div>`}
+      ${p.modalidade === "entrega" && html`<div style="font-size:0.91rem; color:var(--texto-suave);">📍 ${p.endereco}</div>`}
       <div style="display:flex; flex-direction:column; gap:4px;">
         ${(p.pedido_item || []).map((i) => html`
           <div style="font-size:0.9rem;">
             <span style="font-weight:700;">${i.quantidade}x ${i.nome}</span>
-            <span style="font-size:0.72rem; color:var(--texto-suave);"> · ${i.setor}</span>
-            ${i.detalhe && html`<div style="font-size:0.8rem; color:var(--dourado-claro); margin-left:10px;">› ${i.detalhe}</div>`}
+            <span style="0.86; color:var(--texto-suave);"> · ${i.setor}</span>
+            ${i.detalhe && html`<div style="font-size:0.91rem; color:var(--dourado-claro); margin-left:10px;">› ${i.detalhe}</div>`}
           </div>`)}
       </div>
-      ${p.observacao && html`<div style="font-size:0.82rem; color:var(--alerta);">Obs.: ${p.observacao}</div>`}
-      <div style="display:flex; justify-content:space-between; font-size:0.86rem; border-top:1px dashed var(--borda); padding-top:6px;">
+      ${p.observacao && html`<div style="font-size:0.91rem; color:var(--alerta);">Obs.: ${p.observacao}</div>`}
+      <div style="display:flex; justify-content:space-between; 0.86; border-top:1px dashed var(--borda); padding-top:6px;">
         <span>${PAGAMENTO[p.pagamento]}${p.troco_para ? ` · troco p/ ${formatarMoeda(p.troco_para)}` : ""}
           ${p.pagamento === "pix" && html` · <span style=${"font-weight:700; color:" + (p.pagamento_status === "conferido" ? "var(--sucesso)" : "var(--alerta)")}>${p.pagamento_status === "conferido" ? "Pix conferido" : "Pix a conferir"}</span>`}
         </span>
         <strong>${formatarMoeda(p.total)}</strong>
       </div>
-      <div style=${"font-size:0.75rem; color:" + (comErro ? "var(--erro)" : "var(--texto-suave)")}>
+      <div style=${"0.86; color:" + (comErro ? "var(--erro)" : "var(--texto-suave)")}>
         🖨️ ${jobs.length ? jobs.map((j) => `${j.tipo === "comanda" ? "" : j.tipo + " "}${IMPRESSAO[j.status]}`).join(" · ") : "sem comanda"}
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -101,9 +101,9 @@ function Alertas({ impressoras, jobsErro, aguardando, onDevolver }) {
   if (!itens.length && !aguardando.length) return null;
   return html`
     <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-      ${itens.map((a) => html`<div style=${"font-size:0.88rem; color:" + a.cor}>⚠️ ${a.texto}</div>`)}
+      ${itens.map((a) => html`<div style=${"font-size:0.95rem; color:" + a.cor}>⚠️ ${a.texto}</div>`)}
       ${aguardando.map((c) => html`
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.88rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.95rem;">
           <span style="color:var(--dourado-claro);">🙋 Cliente ${c.telefone} pediu atendimento há ${minutosDesde(c.aguardando_humano_desde)} min (o robô está em silêncio nessa conversa).</span>
           <span style="display:flex; gap:6px;">
             <a class="botao-secundario-pequeno" href="#/whatsapp">Abrir conversa</a>
@@ -203,7 +203,7 @@ export default function Pedidos() {
                     <h3 style="margin:0;">${c.titulo}</h3>
                     <span class="chip" style="background:var(--fundo-input); color:var(--texto);">${daColuna.length}</span>
                   </div>
-                  <div class="vazio" style="font-size:0.78rem;">${c.dica}</div>
+                  <div class="vazio" style="0.86;">${c.dica}</div>
                   ${daColuna.length ? daColuna.map((p) => html`<${CartaoPedido} key=${p.id} p=${p} coluna=${c} onAcao=${executar} ocupado=${ocupado} />`) : html`<p class="vazio">Nenhum pedido aqui.</p>`}
                 </div>`;
             })}

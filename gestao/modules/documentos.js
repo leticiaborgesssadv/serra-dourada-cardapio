@@ -496,7 +496,7 @@ function PainelManutencao() {
                     ${m.custo ? html`<span class="item-conta-valor">${formatarMoeda(m.custo)}</span>` : ""}
                   </div>
                   <div class="item-conta-meta">${formatarData(m.data)}</div>
-                  <p style="font-size:0.82rem; margin: 4px 0 0;">${m.descricao}</p>
+                  <p style="font-size:0.91rem; margin: 4px 0 0;">${m.descricao}</p>
                 </div>
               `)}
             </div>

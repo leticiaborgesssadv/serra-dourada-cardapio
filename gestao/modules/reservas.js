@@ -9,7 +9,7 @@ import { sb, SUPABASE_URL, ANON_KEY, getEstabelecimentoId, hojeISO } from "../li
 const html = htm.bind(h);
 
 const campo = "width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--borda); background:var(--fundo-input); color:var(--texto); font-size:0.95rem; font-family:inherit;";
-const rotulo = "display:block; font-size:0.8rem; color:var(--texto-suave); margin:10px 0 4px;";
+const rotulo = "display:block; font-size:0.91rem; color:var(--texto-suave); margin:10px 0 4px;";
 
 const STATUS = {
   pendente: { txt: "Aguardando resposta", cor: "var(--alerta)" },
@@ -57,12 +57,12 @@ function LinhaReserva({ r, onAcao, ocupado, mostrarData }) {
         <strong style="font-size:1.05rem;">${mostrarData ? dataCurta(r.data) + " · " : ""}${hora(r.horario)} · ${r.cliente_nome} · ${r.pessoas} pessoa(s)</strong>
         <${Chip} status=${r.status} />
       </div>
-      <div style="font-size:0.8rem; color:var(--texto-suave);">
+      <div style="font-size:0.91rem; color:var(--texto-suave);">
         ${r.protocolo} · ${ORIGEM[r.origem] || r.origem}${r.cliente_telefone ? " · " + r.cliente_telefone : ""}${r.turno ? "" : " · fora do horário de funcionamento"}
         ${r.atendimento_id && html` · <a href="#/triagem" style="color:var(--dourado-claro);">reserva especial (ver triagem)</a>`}
       </div>
-      ${r.observacao && html`<div style="font-size:0.85rem; color:var(--dourado-claro);">💬 ${r.observacao}</div>`}
-      ${r.motivo && html`<div style="font-size:0.8rem; color:var(--texto-suave);">Motivo: ${r.motivo}</div>`}
+      ${r.observacao && html`<div style="font-size:0.95rem; color:var(--dourado-claro);">💬 ${r.observacao}</div>`}
+      ${r.motivo && html`<div style="font-size:0.91rem; color:var(--texto-suave);">Motivo: ${r.motivo}</div>`}
       <div style="display:flex; flex-wrap:wrap; gap:6px;">
         ${["pendente", "lista_espera"].includes(r.status) && html`<button class="botao" style="width:auto; padding:9px 16px;" disabled=${ocupado} onClick=${() => onAcao(r, "confirmar")}>Confirmar</button>`}
         ${r.status === "pendente" && html`<button class="botao-secundario-pequeno" disabled=${ocupado} onClick=${() => onAcao(r, "lista_espera")}>Lista de espera</button>`}
@@ -83,7 +83,7 @@ function Ocupacao({ turno, lista, capacidade }) {
   const pct = (n) => (capacidade ? Math.min(100, (n / capacidade) * 100) : 0);
   return html`
     <div style="margin:4px 0 10px;">
-      <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+      <div style="display:flex; justify-content:space-between; font-size:0.95rem;">
         <strong>${TURNO[turno]}</strong>
         <span>${conf} confirmada(s) + ${pend} aguardando${esp ? ` · ${esp} na espera` : ""} ${capacidade ? `de ${capacidade} lugares` : "· sem limite definido"}</span>
       </div>
@@ -162,7 +162,7 @@ function Configuracao({ estab, cfg, onSalvo }) {
   return html`
     <div class="card">
       <h3 style="margin-top:0;">Regras de reserva</h3>
-      <div class="vazio" style="font-size:0.8rem;">Os lugares por turno valem para o WhatsApp e o site: quando o turno enche, o pedido vai para a lista de espera. Em branco = sem limite automático (a equipe decide uma a uma). Grupos acima do limite viram "reserva especial" e vão para a triagem da gestão.</div>
+      <div class="vazio" style="font-size:0.91rem;">Os lugares por turno valem para o WhatsApp e o site: quando o turno enche, o pedido vai para a lista de espera. Em branco = sem limite automático (a equipe decide uma a uma). Grupos acima do limite viram "reserva especial" e vão para a triagem da gestão.</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:0 14px;">
         <label><span style=${rotulo}>Reservas pelo WhatsApp</span><input type="checkbox" checked=${c.aceitando_reservas} onChange=${muda("aceitando_reservas")} /> aceitando pedidos de reserva</label>
         <label><span style=${rotulo}>Lugares no almoço</span><input type="number" min="1" style=${campo} value=${c.capacidade_almoco ?? ""} onInput=${muda("capacidade_almoco")} placeholder="sem limite" /></label>
@@ -173,7 +173,7 @@ function Configuracao({ estab, cfg, onSalvo }) {
       </div>
       <label><span style=${rotulo}>Datas sem reserva (feriados, eventos fechados)</span><input style=${campo} value=${datas} onInput=${(e) => setDatas(e.target.value)} placeholder="24/12/2026, 31/12/2026" /></label>
       <button class="botao" style="margin-top:12px; width:auto; padding:10px 20px;" onClick=${salvar}>Salvar regras</button>
-      ${msg && html`<div style="font-size:0.85rem; margin-top:6px;">${msg}</div>`}
+      ${msg && html`<div style="font-size:0.95rem; margin-top:6px;">${msg}</div>`}
     </div>`;
 }
 

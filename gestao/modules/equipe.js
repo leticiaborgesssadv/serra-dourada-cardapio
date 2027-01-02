@@ -98,7 +98,7 @@ function Escala({ funcionarios, escala, recarregar }) {
           </button></td>`;
         })}</tr>`)}</tbody>
     </table></div>
-    <p class="vazio" style="font-size:0.78rem">Toque em um horário para mudar. Domingo é folga de todos.</p>
+    <p class="vazio" style="0.86">Toque em um horário para mudar. Domingo é folga de todos.</p>
     ${semEscala.length > 0 && html`<div class="card"><h3>Fora desta escala</h3><p class="desc-form" style="margin:0 0 10px">Toque no nome para incluir, começando pela segunda-feira.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${semEscala.map((f) => html`<button class="botao-pequeno" key=${f.id} onClick=${() => { abrir(f, 1); window.scrollTo(0, 0); }}>${f.nome}</button>`)}</div></div>`}
   </div>`;
@@ -222,7 +222,7 @@ function Ponto({ funcionarios, escala }) {
       <div class="lista-contas">${detalhe.map((d) => html`<div class="item-conta" key=${d.funcionario_id + d.dia}>
         <div class="item-conta-topo"><span class="item-conta-desc">${br(d.dia)}, ${DIAS[diaSemana(d.dia)].toLowerCase()}${quem ? "" : ` · ${nome(d.funcionario_id)}`}</span><span style="font-variant-numeric:tabular-nums">${d.minutos !== null ? duracao(d.minutos) : ""}</span></div>
         <div class="item-conta-meta" style="margin:0;font-variant-numeric:tabular-nums">${d.horas.map(hm).join("  ·  ") || "sem batidas"}</div>
-        ${d.avisos.map((a) => html`<div style="color:var(--alerta);font-size:0.78rem;margin-top:4px">${a}</div>`)}
+        ${d.avisos.map((a) => html`<div style="color:var(--alerta);0.86;margin-top:4px">${a}</div>`)}
       </div>`)}</div>`}
     <div class="card" style="margin-top:22px">
       <h3>Trazer batidas à mão</h3>
@@ -230,7 +230,7 @@ function Ponto({ funcionarios, escala }) {
       <textarea rows="4" value=${texto} onInput=${(e) => setTexto(e.target.value)} placeholder="Cole aqui o relatório"></textarea>
       <input type="file" accept=".csv,.txt" onChange=${lerArquivo} />
       <button class="botao" style="margin-top:10px" disabled=${!texto.trim() || importando} onClick=${importar}>${importando ? "Importando…" : "Importar batidas"}</button>
-      ${aviso && html`<div style="color:var(--sucesso);font-size:0.84rem;margin-top:10px">${aviso}</div>`}
+      ${aviso && html`<div style="color:var(--sucesso);font-size:0.91rem;margin-top:10px">${aviso}</div>`}
     </div>
   </div>`;
 }
