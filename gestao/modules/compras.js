@@ -58,11 +58,20 @@ function FormaFornecedor({ onSalvo }) {
 
 function PainelFornecedores() {
   const [fornecedores, setFornecedores] = useState([]);
+  const [pagos, setPagos] = useState({});
   const [carregando, setCarregando] = useState(true);
 
   async function carregar() {
-    const r = await sb.from("fornecedor").select("*").order("nome");
-    setFornecedores(r.data || []);
+    const r = await sb.from("fornecedor").select("*").order("nome"), por = {};
+    // total e último pagamento de cada fornecedor, pelos comprovantes do Notion
+    for (let de = 0; ; de += 1000) {
+      const p = await sb.from("pagamento_feito").select("pessoa,dia,valor").eq("categoria", "Fornecedores").order("notion_id").range(de, de + 999);
+      if (p.error) break;
+      p.data.forEach((x) => { const k = (x.pessoa || "").toLowerCase(), f = (por[k] = por[k] || { total: 0, n: 0, ultimo: "" }); f.total += Number(x.valor || 0); f.n += 1; if (x.dia > f.ultimo) f.ultimo = x.dia; });
+      if (p.data.length < 1000) break;
+    }
+    setPagos(por);
+    setFornecedores((r.data || []).sort((a, b) => (por[b.nome.toLowerCase()]?.total || 0) - (por[a.nome.toLowerCase()]?.total || 0)));
     setCarregando(false);
   }
   useEffect(() => { carregar(); }, []);
@@ -78,9 +87,9 @@ function PainelFornecedores() {
         <div class="lista-contas">
           ${fornecedores.map((f) => html`
             <div class="item-conta" key=${f.id}>
-              <div class="item-conta-topo"><span class="item-conta-desc">${f.nome}</span></div>
+              <div class="item-conta-topo"><span class="item-conta-desc">${f.nome}</span>${pagos[f.nome.toLowerCase()] && html`<span class="item-conta-valor">${formatarMoeda(pagos[f.nome.toLowerCase()].total)}</span>`}</div>
               <div class="item-conta-meta">
-                ${f.contato || "sem contato"}${f.lead_time_dias != null ? ` · prazo de ${f.lead_time_dias} dias` : ""}
+                ${pagos[f.nome.toLowerCase()] ? `${pagos[f.nome.toLowerCase()].n} ${pagos[f.nome.toLowerCase()].n === 1 ? "pagamento" : "pagamentos"} desde janeiro de 2026, último em ${pagos[f.nome.toLowerCase()].ultimo.split("-").reverse().join("/")} · ` : ""}${f.contato || "sem contato"}${f.lead_time_dias != null ? ` · prazo de ${f.lead_time_dias} dias` : ""}
               </div>
             </div>
           `)}

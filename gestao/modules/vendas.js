@@ -351,8 +351,8 @@ function HistoricoSincronizacao() {
       ${logs.map((l) => html`
         <div class="item-conta" key=${l.id}>
           <div class="item-conta-topo">
-            <span class="item-conta-desc">${l.tipo_entidade}</span>
-            <span class="chip ${l.status === "concluido" ? "chip-ok" : l.status === "erro" ? "chip-erro" : "chip-alerta"}">${l.status}</span>
+            <span class="item-conta-desc">${{ faturamento_dia: "Vendas da casa", vendas_garcom: "Vendas por garçom e por produto", venda: "Planilha de vendas" }[l.tipo_entidade] || l.tipo_entidade}</span>
+            <span class="chip ${l.status === "concluido" ? "chip-ok" : l.status === "erro" ? "chip-erro" : "chip-alerta"}">${{ concluido: "Concluída", erro: "Com erro" }[l.status] || l.status}</span>
           </div>
           <div class="item-conta-meta">
             ${new Date(l.iniciado_em).toLocaleString("pt-BR")} · ${l.registros_processados} processado(s), ${l.registros_com_erro} com erro
@@ -392,8 +392,39 @@ function PainelSaudeIntegracao() {
   `;
 }
 
+// Vendas que o Colibri envia sozinho todo dia (tabela faturamento_dia)
+function DiaADia() {
+  const [vendas, setVendas] = useState(null);
+  const [erro, setErro] = useState(false);
+  const [mes, setMes] = useState("");
+  useEffect(() => {
+    sb.from("faturamento_dia").select("dia,almoco,noite,contas").order("dia", { ascending: false }).limit(1000).then((r) => {
+      if (r.error) { setErro(true); return; }
+      setVendas(r.data); if (r.data.length) setMes(r.data[0].dia.slice(0, 7));
+    });
+  }, []);
+  if (erro) return html`<div class="msg-erro">Não foi possível carregar as vendas. Recarregue a página.</div>`;
+  if (!vendas) return html`<p class="vazio">Carregando vendas…</p>`;
+  if (!vendas.length) return html`<p class="vazio">Nenhuma venda registrada ainda.</p>`;
+  const meses = [...new Set(vendas.map((v) => v.dia.slice(0, 7)))], lista = vendas.filter((v) => v.dia.startsWith(mes));
+  const soma = (k) => lista.reduce((a, v) => a + Number(v[k] || 0), 0), total = soma("almoco") + soma("noite"), contas = soma("contas");
+  const nome = (m) => new Date(m + "-01T12:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  return html`<div>
+    <div style="max-width:250px"><label for="mes-vendas">Mês</label><select id="mes-vendas" value=${mes} onChange=${(e) => setMes(e.target.value)}>${meses.map((m) => html`<option key=${m} value=${m}>${nome(m)}</option>`)}</select></div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num">${formatarMoeda(total)}</div><div class="stat-lbl">Vendido em ${lista.length} ${lista.length === 1 ? "dia" : "dias"}</div></div>
+      <div class="stat-box"><div class="stat-num">${formatarMoeda(soma("almoco"))}</div><div class="stat-lbl">Almoço</div></div>
+      <div class="stat-box"><div class="stat-num">${formatarMoeda(soma("noite"))}</div><div class="stat-lbl">Noite</div></div>
+      <div class="stat-box"><div class="stat-num">${formatarMoeda(total / lista.length)}</div><div class="stat-lbl">Média por dia${contas ? `, ${contas} contas` : ""}</div></div>
+    </div>
+    <div class="card"><div class="tabela-preview-wrap"><table class="tabela-preview"><thead><tr><th>Dia</th><th>Almoço</th><th>Noite</th><th>Total</th><th>Contas</th></tr></thead>
+      <tbody>${lista.map((v) => html`<tr key=${v.dia}><td>${new Date(v.dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })}</td><td>${formatarMoeda(v.almoco)}</td><td>${formatarMoeda(v.noite)}</td><td><b>${formatarMoeda(Number(v.almoco) + Number(v.noite))}</b></td><td>${v.contas || "—"}</td></tr>`)}</tbody></table></div>
+      <p class="desc-form" style="margin:10px 0 0">Chegam sozinhas do Colibri, todo dia às 11h30, sem a taxa de serviço e sem contas canceladas.</p></div>
+  </div>`;
+}
+
 export default function Vendas() {
-  const [aba, setAba] = useState("importar");
+  const [aba, setAba] = useState("dia");
   const [chaveLista, setChaveLista] = useState(0);
 
   return html`
@@ -401,10 +432,12 @@ export default function Vendas() {
       <h2>Vendas e Colibri</h2>
       <${PainelSaudeIntegracao} />
       <div class="sub-tabs">
+        <button class=${"sub-tab" + (aba === "dia" ? " ativo" : "")} onClick=${() => setAba("dia")}>Dia a dia</button>
         <button class=${"sub-tab" + (aba === "importar" ? " ativo" : "")} onClick=${() => setAba("importar")}>Importar planilha</button>
-        <button class=${"sub-tab" + (aba === "vendas" ? " ativo" : "")} onClick=${() => setAba("vendas")}>Vendas registradas</button>
+        <button class=${"sub-tab" + (aba === "vendas" ? " ativo" : "")} onClick=${() => setAba("vendas")}>Vendas importadas</button>
         <button class=${"sub-tab" + (aba === "historico" ? " ativo" : "")} onClick=${() => setAba("historico")}>Histórico de importação</button>
       </div>
+      ${aba === "dia" && html`<${DiaADia} />`}
       ${aba === "importar" && html`<${ImportadorCSV} onImportado=${() => setChaveLista((k) => k + 1)} />`}
       ${aba === "vendas" && html`<${ListaVendas} key=${chaveLista} />`}
       ${aba === "historico" && html`<${HistoricoSincronizacao} />`}

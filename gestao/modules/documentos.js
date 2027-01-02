@@ -303,8 +303,17 @@ function FormaLembrete({ onSalvo }) {
 }
 
 function PainelLembretes({ lembretes, onMudou }) {
-  async function concluir(id) {
-    await sb.from("lembrete").update({ status: "concluido", concluido_em: new Date().toISOString() }).eq("id", id);
+  // mensal e anual voltam sozinhos: ao concluir, o lembrete passa para a próxima data
+  async function concluir(l) {
+    const meses = { mensal: 1, anual: 12 }[l.recorrencia];
+    let mudanca = { status: "concluido", concluido_em: new Date().toISOString() };
+    if (meses) {
+      const [a, m, d] = l.data_vencimento.split("-").map(Number), prox = new Date(a, m - 1 + meses, 1);
+      const dia = Math.min(d, new Date(prox.getFullYear(), prox.getMonth() + 1, 0).getDate());
+      mudanca = { data_vencimento: `${prox.getFullYear()}-${String(prox.getMonth() + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`, concluido_em: new Date().toISOString() };
+    }
+    const r = await sb.from("lembrete").update(mudanca).eq("id", l.id);
+    if (r.error) { alert("Não foi possível concluir o lembrete. Tente de novo."); return; }
     onMudou();
   }
   const pendentes = lembretes.filter((l) => l.status === "pendente").sort((a, b) => a.data_vencimento.localeCompare(b.data_vencimento));
@@ -326,7 +335,7 @@ function PainelLembretes({ lembretes, onMudou }) {
               <div class="item-conta-meta">${CATEGORIAS_LEMBRETE.find((c) => c.valor === l.categoria)?.rotulo || l.categoria}${l.descricao ? ` · ${l.descricao}` : ""}</div>
               <div class="item-conta-rodape" style="margin-top:6px;">
                 <span></span>
-                <button class="botao-pequeno" onClick=${() => concluir(l.id)}>Marcar concluído</button>
+                <button class="botao-pequeno" onClick=${() => concluir(l)}>${{ mensal: "Concluir e passar para o próximo mês", anual: "Concluir e passar para o próximo ano" }[l.recorrencia] || "Marcar concluído"}</button>
               </div>
             </div>
           `)}

@@ -62,7 +62,7 @@ export default function Pagamentos() {
   const irPara = (g) => { setGrupo(g); setCategoria(""); };
 
   return html`<div>
-    <div style="max-width:250px"><label for="mes-pagamentos">Mês</label><input id="mes-pagamentos" type="month" min="2026-12" value=${mes} onChange=${(e) => e.target.value && setMes(e.target.value)} /></div>
+    <div style="max-width:250px"><label for="mes-pagamentos">Mês</label><input id="mes-pagamentos" type="month" min="2026-01" value=${mes} onChange=${(e) => e.target.value && setMes(e.target.value)} /></div>
     ${erro && html`<div class="msg-erro" style="margin-bottom:12px">${erro}</div>`}
     ${!erro && html`<div class="card">
       <h3>${MESES[Number(m) - 1]} de ${ano}</h3>
@@ -71,7 +71,7 @@ export default function Pagamentos() {
         <div><small>Pessoal e família</small><strong>${formatarMoeda(somar(grupos.pessoal))}</strong></div>
         <div><small>Para conferir</small><strong>${grupos.conferir.length}</strong></div>
       </div>
-      <p class="vazio" style="margin:12px 0 0">Vem dos comprovantes do Notion, todo dia às 11h30.${lidoEm ? ` Última leitura: ${lidoEm}.` : ""} Para corrigir um pagamento, corrija no Notion.</p>
+      <p class="vazio" style="margin:12px 0 0">Vem dos comprovantes do Notion, todo dia às 11h30.${lidoEm ? ` Última leitura: ${lidoEm}.` : ""} Para corrigir um pagamento, corrija no Notion.${mes < "2026-09" ? " Até agosto de 2026 há bem menos comprovantes por mês, então o gasto real pode ter sido maior." : ""}</p>
     </div>`}
     ${!lista.length && !erro && html`<p class="vazio">Nenhum comprovante neste mês ainda.</p>`}
     ${lista.length > 0 && html`

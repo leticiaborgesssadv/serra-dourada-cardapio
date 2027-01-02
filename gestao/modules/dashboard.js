@@ -124,10 +124,6 @@ function GraficoFaturamentoMensal() {
   `;
 }
 
-function inicioDoMesISO() {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
-}
 
 function Variacao({ atual, anterior }) {
   if (!anterior) return null;
@@ -205,11 +201,8 @@ function VisaoGeral() {
   useEffect(() => {
     async function carregar() {
       const hojeIso = isoDe(new Date()), mesAtual = hojeIso.slice(0, 7), mesPassado = mesAnterior(mesAtual);
-      const inicioPassado = new Date(mesPassado + "-01T00:00:00").toISOString();
-      const [vendas, comprasRes, comprasMesPassadoRes, contasPagarRes, insumosRes, pagamentos] = await Promise.all([
+      const [vendas, contasPagarRes, insumosRes, pagamentos] = await Promise.all([
         buscarVendas(mesPassado + "-01"),
-        sb.from("compra").select("quantidade, custo_unitario").gte("created_at", inicioDoMesISO()),
-        sb.from("compra").select("quantidade, custo_unitario").gte("created_at", inicioPassado).lt("created_at", inicioDoMesISO()),
         sb.from("conta_pagar").select("valor, status, vencimento, pago_em"),
         sb.from("insumo").select("nome, estoque_atual, ponto_reposicao"),
         buscarPagamentos(mesPassado + "-01", hojeIso),
@@ -221,8 +214,10 @@ function VisaoGeral() {
       const ateDia = doMes.length ? doMes[doMes.length - 1].dia.slice(8) : "";
       const mesmoPeriodo = somar(doMesPassado.filter((v) => v.dia.slice(8) <= ateDia));
 
-      const comprasMes = (comprasRes.data || []).reduce((acc, c) => acc + Number(c.quantidade) * Number(c.custo_unitario), 0);
-      const comprasMesPassado = (comprasMesPassadoRes.data || []).reduce((acc, c) => acc + Number(c.quantidade) * Number(c.custo_unitario), 0);
+      // pagamentos a fornecedores, comparados até o mesmo dia do mês passado
+      const fornecedores = pagamentos.filter((p) => p.categoria === "Fornecedores");
+      const comprasMes = somarValores(fornecedores.filter((p) => p.dia.startsWith(mesAtual)));
+      const comprasMesPassado = somarValores(fornecedores.filter((p) => p.dia.startsWith(mesPassado) && p.dia.slice(8) <= hojeIso.slice(8)));
 
       const contas = contasPagarRes.data || [];
       const abertas = contas.filter((c) => c.status === "a_vencer");
@@ -266,7 +261,7 @@ function VisaoGeral() {
       <${Secao} titulo="Este mês">
         <div class="stat-grid">
           <div class="stat-box"><div class="stat-num">${formatarMoeda(d.faturamentoMes)}<${Variacao} atual=${d.faturamentoMes} anterior=${d.mesmoPeriodo} /></div><div class="stat-lbl">${d.ateDia ? `Vendas até o dia ${d.ateDia}, comparado ao mesmo período do mês passado` : "Ainda sem vendas neste mês"}</div></div>
-          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.comprasMes)}<${Variacao} atual=${d.comprasMes} anterior=${d.comprasMesPassado} /></div><div class="stat-lbl">Compras vs mês passado</div></div>
+          <div class="stat-box"><div class="stat-num">${formatarMoeda(d.comprasMes)}<${Variacao} atual=${d.comprasMes} anterior=${d.comprasMesPassado} /></div><div class="stat-lbl">Pago a fornecedores, comparado ao mesmo período do mês passado</div></div>
           <div class="stat-box"><div class="stat-num">${formatarMoeda(d.contaMes.bar)}</div><div class="stat-lbl">Pagamentos do bar</div></div>
           <div class="stat-box ${d.contaMes.sobra < 0 ? "stat-erro" : ""}"><div class="stat-num">${formatarMoeda(d.contaMes.sobra)}</div><div class="stat-lbl">Sobra dos pagamentos registrados</div></div>
         </div>
