@@ -2,6 +2,7 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect, useMemo } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, getEstabelecimentoId, formatarMoeda, formatarData, hojeISO, diasAte } from "../lib/supabase.js";
+import Pagamentos from "./pagamentos.js?v=44";
 
 const html = htm.bind(h);
 
@@ -268,6 +269,7 @@ export default function Financeiro() {
   const [fornecedores, setFornecedores] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState("");
+  const [aba, setAba] = useState("contas");
 
   async function carregarTudo() {
     setErroCarga("");
@@ -297,6 +299,8 @@ export default function Financeiro() {
   return html`
     <div>
       <h2>Financeiro</h2>
+      <div class="sub-tabs">${[["contas", "Contas a pagar e receber"], ["pagamentos", "Pagamentos feitos"]].map(([v, r]) => html`<button type="button" key=${v} class=${"sub-tab" + (aba === v ? " ativo" : "")} onClick=${() => setAba(v)}>${r}</button>`)}</div>
+      ${aba === "pagamentos" ? html`<${Pagamentos} />` : html`<div>
       ${erroCarga && html`<div class="msg-erro">${erroCarga}</div>`}
       <${ResumoStats} contasPagar=${contasPagar} contasReceber=${contasReceber} />
 
@@ -312,6 +316,7 @@ export default function Financeiro() {
           <${ListaContas} tipo="receber" contas=${contasReceber} fornecedoresPorId=${{}} centrosPorId=${{}} onMudou=${carregarTudo} />
         </div>
       </div>
+      </div>`}
     </div>
   `;
 }

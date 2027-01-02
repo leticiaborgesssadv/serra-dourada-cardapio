@@ -137,6 +137,17 @@
   .toggle-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
   input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--dourado); flex-shrink: 0; }
 
+  .linha-categoria { display: block; width: 100%; background: none; border: 0; color: var(--texto); font: inherit; text-align: left; padding: 8px 6px; border-radius: 8px; cursor: pointer; }
+  .linha-categoria:hover, .linha-categoria[aria-pressed=true] { background: rgba(201,162,39,0.14); }
+  .linha-categoria span { display: flex; justify-content: space-between; gap: 12px; font-size: 0.86rem; margin-bottom: 5px; }
+  .linha-categoria b, .linha-pagamento b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .linha-categoria > i { display: block; height: 8px; background: var(--fundo-input); border-radius: 4px; overflow: hidden; }
+  .linha-categoria > i > i { display: block; height: 100%; background: var(--dourado); }
+  .linha-pagamento { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 4px 12px; padding: 10px 2px; border-top: 1px solid var(--borda); font-size: 0.86rem; align-items: start; }
+  .linha-pagamento time { color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .linha-pagamento small { display: block; color: var(--texto-suave); font-size: 0.76rem; margin-top: 2px; overflow-wrap: anywhere; }
+  .linha-pagamento .chip { margin-top: 5px; }
+
   @media (max-width: 820px) {
     .gestao-shell { flex-direction: column; }
     .gestao-nav { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
@@ -154,7 +165,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="./app.js?v=34"></script>
+<script type="module" src="./app.js?v=35"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));

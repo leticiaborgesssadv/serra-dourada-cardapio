@@ -225,8 +225,8 @@ function Ponto({ funcionarios, escala }) {
         ${d.avisos.map((a) => html`<div style="color:var(--alerta);font-size:0.78rem;margin-top:4px">${a}</div>`)}
       </div>`)}</div>`}
     <div class="card" style="margin-top:22px">
-      <h3>Trazer batidas novas do aparelho</h3>
-      <p class="desc-form" style="margin-top:0">No aparelho, abra Relatórios, Acessos. Mostre 300 por página, selecione tudo, copie e cole aqui. Também dá para enviar o arquivo exportado em CSV ou TXT. Batida repetida não entra duas vezes.</p>
+      <h3>Trazer batidas à mão</h3>
+      <p class="desc-form" style="margin-top:0">As batidas já chegam sozinhas do aparelho, todo dia às 11h30. Use aqui só se o envio falhar: no aparelho, abra Relatórios, Acessos. Mostre 300 por página, selecione tudo, copie e cole aqui. Também dá para enviar o arquivo exportado em CSV ou TXT. Batida repetida não entra duas vezes.</p>
       <textarea rows="4" value=${texto} onInput=${(e) => setTexto(e.target.value)} placeholder="Cole aqui o relatório"></textarea>
       <input type="file" accept=".csv,.txt" onChange=${lerArquivo} />
       <button class="botao" style="margin-top:10px" disabled=${!texto.trim() || importando} onClick=${importar}>${importando ? "Importando…" : "Importar batidas"}</button>
