@@ -86,7 +86,7 @@ function Geral({ estab }) {
         <label><span style=${rotulo}>Máximo de itens por pedido</span><input type="number" min="1" max="200" style=${campo} value=${c.max_itens_por_pedido} onInput=${muda("max_itens_por_pedido")} /></label>
         <label><span style=${rotulo}>Happy hour</span><input type="checkbox" checked=${c.happy_hour_em_pedidos} onChange=${muda("happy_hour_em_pedidos")} /> aplicar preço de happy hour nos pedidos</label>
       </div>
-      <div class="vazio" style="0.86; margin-top:8px;">Horários de funcionamento vêm do cadastro do site (almoço e bar). Os campos "aceita pedidos até" servem para encerrar os pedidos antes do fechamento; em branco, vale até fechar.</div>
+      <div class="vazio" style="font-size:0.91rem; margin-top:8px;">Horários de funcionamento vêm do cadastro do site (almoço e bar). Os campos "aceita pedidos até" servem para encerrar os pedidos antes do fechamento; em branco, vale até fechar.</div>
       <button class="botao" style="margin-top:12px; width:auto; padding:12px 22px;" onClick=${() => salvar()}>Salvar configuração</button>
       <${Mensagem} ok=${ok} erro=${erro} />
     </div>
@@ -129,7 +129,7 @@ function Categorias({ estab }) {
       <h3 style="margin-top:0;">Setor e horário de cada categoria</h3>
       <div class="vazio" style="font-size:0.91rem; margin-bottom:8px;">Define para qual impressora vai a comanda e em que turno o item pode ser pedido. Categoria sem setor não aparece para o cliente. "Pergunta" é feita ao cliente quando ele escolhe um item da categoria (ex.: "Qual sabor?").</div>
       <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; 0.86;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.91rem;">
           <thead><tr style="text-align:left; color:var(--texto-suave);"><th style="padding:6px;">Pedir?</th><th style="padding:6px;">Categoria</th><th style="padding:6px;">Setor</th><th style="padding:6px;">Turno</th><th style="padding:6px;">Pergunta ao cliente</th></tr></thead>
           <tbody>
             ${linhas.map((l, i) => html`
@@ -180,7 +180,7 @@ function Itens() {
       <div style="display:flex; flex-direction:column; gap:6px; max-height:420px; overflow-y:auto;">
         ${filtrados.slice(0, 80).map((i) => html`
           <div class="item-conta" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span><strong>${i.nome}</strong> <span style="0.86; color:var(--texto-suave);">${i.categoria} · ${formatarMoeda(i.preco)}</span></span>
+            <span><strong>${i.nome}</strong> <span style="font-size:0.91rem; color:var(--texto-suave);">${i.categoria} · ${formatarMoeda(i.preco)}</span></span>
             <span style="display:flex; gap:6px;">
               <button class="botao-secundario-pequeno" style=${i.esgotado ? "border-color:var(--erro); color:var(--erro);" : ""} onClick=${() => alternar(i, "esgotado")}>${i.esgotado ? "Esgotado — reativar" : "Marcar esgotado"}</button>
               <button class="botao-secundario-pequeno" onClick=${() => alternar(i, "aceita_pedido")}>${i.aceita_pedido ? "No WhatsApp" : "Fora do WhatsApp"}</button>

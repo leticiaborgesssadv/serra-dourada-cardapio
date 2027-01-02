@@ -6,7 +6,7 @@ import Cozinha from "./cozinha.js";
 
 const html = htm.bind(h);
 
-const VERSAO_CACHE = "47";
+const VERSAO_CACHE = "48";
 const PAPEIS_COM_ACESSO = ["gerencia", "cozinha", "caixa"];
 
 // a ordem aqui é a ordem do menu; "grupo" é o título que separa as partes

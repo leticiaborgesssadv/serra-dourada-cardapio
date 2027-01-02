@@ -382,7 +382,7 @@ function PainelSaudeIntegracao() {
 
   return html`
     <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding: 12px 16px;">
-      <div style="0.86;">
+      <div style="font-size:0.91rem;">
         <strong>Última importação do Colibri:</strong> ${new Date(log.iniciado_em).toLocaleString("pt-BR")}
         <span class="chip ${log.status === "concluido" ? "chip-ok" : log.status === "erro" ? "chip-erro" : "chip-alerta"}" style="margin-left: 6px;">${{ concluido: "Concluída", erro: "Com erro" }[log.status] || log.status}</span>
         ${log.registros_com_erro > 0 ? html`<span class="chip chip-alerta" style="margin-left: 6px;">${log.registros_com_erro} com erro</span>` : ""}

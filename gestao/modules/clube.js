@@ -3,8 +3,8 @@ import { h } from "https://esm.sh/preact@10.19.6";
 import { useState, useEffect } from "https://esm.sh/preact@10.19.6/hooks";
 import htm from "https://esm.sh/htm@3.1.1";
 import { sb, formatarDataHora, formatarMoeda, hojeISO } from "../lib/supabase.js";
-import { calcularMes, calcularBar } from "./metas.js?v=47";
-import { escalaDoDia } from "./equipe.js?v=47";
+import { calcularMes, calcularBar } from "./metas.js?v=48";
+import { escalaDoDia } from "./equipe.js?v=48";
 
 const html = htm.bind(h);
 
@@ -148,7 +148,7 @@ function Resumo({ dados, abrir }) {
         <h3>De onde vieram os cadastros</h3>
         ${!origens.length && html`<p class="vazio">Nenhum cadastro ainda.</p>`}
         ${origens.map(([r, c, v]) => html`<div class="toggle-linha" style="font-size:0.91rem" key=${r}><span>${r}</span><span style="color:var(--texto-suave)">${plural(c, "cadastro", "cadastros")} · ${plural(v, "visita", "visitas")}</span></div>`)}
-        <p class="vazio" style="0.86;margin:10px 0 0">A página de cadastro foi aberta ${plural(visitasClube, "vez", "vezes")} em ${DIAS_RESUMO} dias.</p>
+        <p class="vazio" style="font-size:0.91rem;margin:10px 0 0">A página de cadastro foi aberta ${plural(visitasClube, "vez", "vezes")} em ${DIAS_RESUMO} dias.</p>
       </div>
       <div class="card">
         <h3>Próximos aniversários (30 dias)</h3>
@@ -253,7 +253,7 @@ function Atividades({ dados }) {
     <div class="lista-contas">
       ${itens.slice(0, limite).map((i) => html`<div class="item-conta" key=${i.id}>
         <div class="item-conta-topo" style="margin:0">
-          <span style="0.86;overflow-wrap:anywhere;min-width:0">${i.texto}</span>
+          <span style="font-size:0.91rem;overflow-wrap:anywhere;min-width:0">${i.texto}</span>
           <span class=${"chip " + (i.ruim ? "chip-erro" : i.tipo === "cadastro" ? "chip-ok" : i.tipo === "visita" || i.tipo === "clique" ? "chip-neutro" : "chip-alerta")}>${TIPOS[i.tipo]}</span>
         </div>
         <div class="item-conta-meta" style="margin:3px 0 0">${formatarDataHora(i.em)}</div>

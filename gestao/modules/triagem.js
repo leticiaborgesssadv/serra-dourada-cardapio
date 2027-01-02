@@ -261,7 +261,7 @@ export default function Triagem() {
                     <strong>${CATEGORIA[a.categoria]}</strong>
                     <span style="color:var(--texto-suave); font-size:0.91rem;"> · ${a.protocolo} · ${tempo(a.criado_em)}</span>
                     <div style="font-size:0.95rem; margin-top:2px;">${a.nome || "Sem nome"}${a.resumo ? " — " + a.resumo : ""}</div>
-                    <div style="0.86; color:var(--texto-suave);">
+                    <div style="font-size:0.91rem; color:var(--texto-suave);">
                       ${STATUS[a.status]}${a.funcionario?.nome ? " · com " + a.funcionario.nome : ""}${AVISO[a.aviso_gestao] ? " · " + AVISO[a.aviso_gestao] : ""}
                     </div>
                   </div>

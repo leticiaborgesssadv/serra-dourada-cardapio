@@ -49,7 +49,7 @@ function ListaConversas({ conversas, selecionadaId, onSelecionar }) {
         >
           <div class="item-conta-topo"><span class="item-conta-desc">${formatarTelefone(c.telefone)}</span></div>
           <div class="item-conta-meta">Última atividade: ${formatarDataHora(c.atualizado_em)}</div>
-          ${c.aguardando_humano_desde && html`<div style="0.86; color:var(--alerta); font-weight:700;">🙋 Pediu atendimento</div>`}
+          ${c.aguardando_humano_desde && html`<div style="font-size:0.91rem; color:var(--alerta); font-weight:700;">🙋 Pediu atendimento</div>`}
         </div>
       `)}
     </div>
@@ -140,7 +140,7 @@ function Thread({ conversaId, telefone, humanoAte, onMudou }) {
         ${mensagens.map((m) => html`
           <div key=${m.id} style=${"max-width:75%; padding:8px 12px; border-radius:10px;" + (m.direcao === "entrada" ? "align-self:flex-start; background:var(--marrom-claro,#3a2712); color:#f6ead0;" : "align-self:flex-end; background:var(--dourado,#c9a227); color:#241608;")}>
             <div style="white-space:pre-wrap;">${m.conteudo}</div>
-            <div style="0.86; opacity:0.75; margin-top:4px;">
+            <div style="font-size:0.91rem; opacity:0.75; margin-top:4px;">
               ${formatarDataHora(m.criado_em)}${m.direcao === "entrada" && m.intencao ? " · " + (ROTULO_INTENCAO[m.intencao] || m.intencao) : ""}
             </div>
           </div>

@@ -413,7 +413,7 @@ function PainelRelatorios() {
       ${gerando
         ? html`<p class="vazio">Gerando…</p>`
         : html`
-          <pre style="white-space: pre-wrap; font-family: inherit; background: var(--fundo-input); border: 1px solid var(--borda); border-radius: 9px; padding: 14px; 0.86; line-height: 1.5;">${texto}</pre>
+          <pre style="white-space: pre-wrap; font-family: inherit; background: var(--fundo-input); border: 1px solid var(--borda); border-radius: 9px; padding: 14px; font-size:0.91rem; line-height: 1.5;">${texto}</pre>
           <div style="display:flex; gap:8px;">
             <button class="botao-secundario" onClick=${copiar}>${copiado ? "Copiado!" : "Copiar texto"}</button>
             <button class="botao-secundario" onClick=${baixarPdf}>Baixar PDF</button>

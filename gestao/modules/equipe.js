@@ -222,7 +222,7 @@ function Ponto({ funcionarios, escala }) {
       <div class="lista-contas">${detalhe.map((d) => html`<div class="item-conta" key=${d.funcionario_id + d.dia}>
         <div class="item-conta-topo"><span class="item-conta-desc">${br(d.dia)}, ${DIAS[diaSemana(d.dia)].toLowerCase()}${quem ? "" : ` · ${nome(d.funcionario_id)}`}</span><span style="font-variant-numeric:tabular-nums">${d.minutos !== null ? duracao(d.minutos) : ""}</span></div>
         <div class="item-conta-meta" style="margin:0;font-variant-numeric:tabular-nums">${d.horas.map(hm).join("  ·  ") || "sem batidas"}</div>
-        ${d.avisos.map((a) => html`<div style="color:var(--alerta);0.86;margin-top:4px">${a}</div>`)}
+        ${d.avisos.map((a) => html`<div style="color:var(--alerta);font-size:0.91rem;margin-top:4px">${a}</div>`)}
       </div>`)}</div>`}
     <div class="card" style="margin-top:22px">
       <h3>Trazer batidas à mão</h3>

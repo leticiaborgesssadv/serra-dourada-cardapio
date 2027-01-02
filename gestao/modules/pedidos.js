@@ -62,18 +62,18 @@ function CartaoPedido({ p, coluna, onAcao, ocupado }) {
         ${(p.pedido_item || []).map((i) => html`
           <div style="font-size:0.9rem;">
             <span style="font-weight:700;">${i.quantidade}x ${i.nome}</span>
-            <span style="0.86; color:var(--texto-suave);"> · ${i.setor}</span>
+            <span style="font-size:0.91rem; color:var(--texto-suave);"> · ${i.setor}</span>
             ${i.detalhe && html`<div style="font-size:0.91rem; color:var(--dourado-claro); margin-left:10px;">› ${i.detalhe}</div>`}
           </div>`)}
       </div>
       ${p.observacao && html`<div style="font-size:0.91rem; color:var(--alerta);">Obs.: ${p.observacao}</div>`}
-      <div style="display:flex; justify-content:space-between; 0.86; border-top:1px dashed var(--borda); padding-top:6px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.91rem; border-top:1px dashed var(--borda); padding-top:6px;">
         <span>${PAGAMENTO[p.pagamento]}${p.troco_para ? ` · troco p/ ${formatarMoeda(p.troco_para)}` : ""}
           ${p.pagamento === "pix" && html` · <span style=${"font-weight:700; color:" + (p.pagamento_status === "conferido" ? "var(--sucesso)" : "var(--alerta)")}>${p.pagamento_status === "conferido" ? "Pix conferido" : "Pix a conferir"}</span>`}
         </span>
         <strong>${formatarMoeda(p.total)}</strong>
       </div>
-      <div style=${"0.86; color:" + (comErro ? "var(--erro)" : "var(--texto-suave)")}>
+      <div style=${"font-size:0.91rem; color:" + (comErro ? "var(--erro)" : "var(--texto-suave)")}>
         🖨️ ${jobs.length ? jobs.map((j) => `${j.tipo === "comanda" ? "" : j.tipo + " "}${IMPRESSAO[j.status]}`).join(" · ") : "sem comanda"}
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -203,7 +203,7 @@ export default function Pedidos() {
                     <h3 style="margin:0;">${c.titulo}</h3>
                     <span class="chip" style="background:var(--fundo-input); color:var(--texto);">${daColuna.length}</span>
                   </div>
-                  <div class="vazio" style="0.86;">${c.dica}</div>
+                  <div class="vazio" style="font-size:0.91rem;">${c.dica}</div>
                   ${daColuna.length ? daColuna.map((p) => html`<${CartaoPedido} key=${p.id} p=${p} coluna=${c} onAcao=${executar} ocupado=${ocupado} />`) : html`<p class="vazio">Nenhum pedido aqui.</p>`}
                 </div>`;
             })}
